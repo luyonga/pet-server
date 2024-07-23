@@ -13,7 +13,7 @@ import com.project.pet.domain.Response;
  */
 public interface QuestionService extends IService<Question> {
 
-    Response saveEntity(Question question);
+    Response<Question> saveEntity(Question question);
 
-    Response deleteEntity(String id);
+    Response<Boolean> deleteEntity(String id);
 }

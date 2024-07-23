@@ -5,8 +5,10 @@ import com.project.pet.domain.Question;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
+ * QuestionMapper
+ *
  * @Author 邹强
- * @Date 2024/7/7
+ * @Date 2024/7/24
  * @Version 1.0.0
  */
 @Mapper

@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * 问题
+ * 问题服务接口
  *
  * @Author 邹强
  * @Date 2024/7/7
@@ -26,16 +26,16 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
      * @param question
      * @return
      */
-    public Response saveEntity(Question question) {
-        Response response = ResponseFactory.success();
+    public Response<Question> saveEntity(Question question) {
+        Response<Question> response = ResponseFactory.success(question);
         try {
             boolean created = this.save(question);
             if (!created) {
-                response = ResponseFactory.error();
+                response = ResponseFactory.error(null);
             }
         } catch (Exception e) {
             log.error(e.getMessage());
-            response = ResponseFactory.error();
+            response = ResponseFactory.error(null);
         }
         return response;
     }
@@ -46,13 +46,13 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
      * @param id
      * @return
      */
-    public Response deleteEntity(String id) {
-        Response response = ResponseFactory.success();
+    public Response<Boolean> deleteEntity(String id) {
+        Response<Boolean> response = ResponseFactory.success(Boolean.TRUE);
         try {
             this.getBaseMapper().deleteById(id);
         } catch (Exception e) {
             log.error(e.getMessage());
-            response = ResponseFactory.error();
+            response = ResponseFactory.error(Boolean.FALSE);
         }
 
         return response;

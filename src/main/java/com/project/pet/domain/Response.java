@@ -18,6 +18,10 @@ public class Response<T extends Object> {
     private String msg;
     private T data;
 
+    public Response(T data) {
+        this.setData(data);
+    }
+
     public boolean success() {
         return SUCCESS_CODE.equals(code);
     }

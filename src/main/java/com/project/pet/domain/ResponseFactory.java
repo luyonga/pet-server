@@ -7,36 +7,43 @@ package com.project.pet.domain;
  */
 public class ResponseFactory {
     public static Response success() {
-        Response Response = new Response();
-        Response.setCode(Response.SUCCESS_CODE);
-        return Response;
+        Response response = new Response();
+        response.setCode(Response.SUCCESS_CODE);
+        return response;
     }
 
-    public static Response success(String msg) {
-        Response Response = new Response();
-        Response.setCode(Response.SUCCESS_CODE);
-        Response.setMsg(msg);
-        return Response;
+    public static <T> Response<T> success(T data) {
+        Response<T> response = new Response<T>();
+        response.setCode(Response.SUCCESS_CODE);
+        response.setData(data);
+        return response;
     }
 
     public static <T> Response<T> success(T data, String msg) {
-        Response<T> Response = new Response<>();
-        Response.setCode(Response.SUCCESS_CODE);
-        Response.setMsg(msg);
-        Response.setData(data);
-        return Response;
+        Response<T> response = new Response<>();
+        response.setCode(Response.SUCCESS_CODE);
+        response.setMsg(msg);
+        response.setData(data);
+        return response;
     }
 
     public static Response error() {
-        Response Response = new Response();
-        Response.setCode(Response.ERROR_CODE);
-        return Response;
+        Response response = new Response();
+        response.setCode(Response.ERROR_CODE);
+        return response;
     }
 
-    public static Response error(String msg) {
-        Response Response = new Response();
-        Response.setCode(Response.ERROR_CODE);
-        Response.setMsg(msg);
-        return Response;
+    public static <T> Response<T> error(T data) {
+        Response<T> response = new Response<T>();
+        response.setCode(Response.ERROR_CODE);
+        return response;
+    }
+
+    public static <T> Response<T> error(T data, String msg) {
+        Response<T> response = new Response<T>();
+        response.setCode(Response.ERROR_CODE);
+        response.setData(data);
+        response.setMsg(msg);
+        return response;
     }
 }
