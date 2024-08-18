@@ -1,4 +1,4 @@
-package com.project.pet.auth;
+package com.project.pet.auth.domain;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

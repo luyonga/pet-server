@@ -3,6 +3,7 @@ package com.project.pet.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.project.pet.domain.Article;
 import com.project.pet.domain.Response;
+import com.project.pet.domain.vo.ArticleVo;
 
 /**
  * 文章服务接口
@@ -13,7 +14,7 @@ import com.project.pet.domain.Response;
  */
 public interface ArticleService extends IService<Article> {
 
-    Response<Article> saveEntity(Article article);
+    Response<Article> saveEntity(ArticleVo articleVo);
 
     Response<Boolean> deleteEntity(String id);
 }

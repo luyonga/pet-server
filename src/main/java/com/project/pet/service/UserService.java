@@ -1,6 +1,7 @@
 package com.project.pet.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.project.pet.auth.domain.LoginDto;
 import com.project.pet.domain.User;
 
 /**
@@ -11,4 +12,10 @@ import com.project.pet.domain.User;
  * @Version 1.0.0
  */
 public interface UserService extends IService<User> {
+
+    User getUserByUsername(String username);
+
+    String login(String username, String password);
+
+    String register(LoginDto loginDto);
 }

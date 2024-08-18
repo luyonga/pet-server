@@ -5,11 +5,13 @@ import com.project.pet.domain.Article;
 import com.project.pet.domain.Question;
 import com.project.pet.domain.Response;
 import com.project.pet.domain.ResponseFactory;
+import com.project.pet.domain.vo.ArticleVo;
 import com.project.pet.mapper.ArticleMapper;
 import com.project.pet.mapper.QuestionMapper;
 import com.project.pet.service.ArticleService;
 import com.project.pet.service.QuestionService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 /**
@@ -26,12 +28,14 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     /**
      * 创建
      *
-     * @param article
+     * @param articleVo
      * @return
      */
-    public Response<Article> saveEntity(Article article) {
-        Response<Article> response = ResponseFactory.success(article);
+    public Response<Article> saveEntity(ArticleVo articleVo) {
+        Response<Article> response = ResponseFactory.success();
         try {
+            Article article = new Article();
+            BeanUtils.copyProperties(articleVo, article);
             boolean created = this.save(article);
             if (!created) {
                 response = ResponseFactory.error(null);

@@ -22,6 +22,7 @@ public class Article extends Model {
     private String code;
     private String name;
     private String title;
+    private String cover;
     private String content;
     private String author;
     private Date creationTime;

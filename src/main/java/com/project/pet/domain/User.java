@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 public class User extends Model {
     private String id;
     private String username;
+    private String password;
     private String name;
     private String headUrl;
     private String gender;

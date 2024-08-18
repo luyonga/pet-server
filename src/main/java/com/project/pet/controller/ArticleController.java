@@ -4,6 +4,7 @@ import com.project.pet.base.domain.RecordCmd;
 import com.project.pet.domain.Article;
 import com.project.pet.domain.Question;
 import com.project.pet.domain.Response;
+import com.project.pet.domain.vo.ArticleVo;
 import com.project.pet.service.ArticleService;
 import com.project.pet.service.QuestionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,8 +33,8 @@ public class ArticleController {
     }
 
     @PostMapping("save")
-    public Response<Article> save(@RequestBody Article article) {
-        return articleService.saveEntity(article);
+    public Response<Article> save(@RequestBody ArticleVo articleVo) {
+        return articleService.saveEntity(articleVo);
     }
 
     @PostMapping("delete")

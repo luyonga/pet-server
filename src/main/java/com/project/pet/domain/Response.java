@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class Response<T extends Object> {
+public class Response<T> {
     public static final String SUCCESS_CODE = "0";
     public static final String ERROR_CODE = "1";
 
