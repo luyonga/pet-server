@@ -3,12 +3,17 @@ package com.project.pet.controller;
 import com.project.pet.base.domain.RecordCmd;
 import com.project.pet.domain.QuestionTemplateDetail;
 import com.project.pet.domain.Response;
+import com.project.pet.domain.vo.QuestionTemplateDetailGroupVO;
+import com.project.pet.domain.vo.QuestionTemplateDetailVO;
 import com.project.pet.service.QuestionTemplateDetailService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 问题模板明细
@@ -29,9 +34,19 @@ public class QuestionTemplateDetailController {
         return questionTemplateDetailService.getById(recordCmd.getId());
     }
 
+    @PostMapping("getGroup")
+    public QuestionTemplateDetailGroupVO getGroup(@RequestBody @Validated QuestionTemplateDetailGroupVO questionTemplateDetailGroupVO) {
+        return questionTemplateDetailService.getGroupInfo(questionTemplateDetailGroupVO);
+    }
+
     @PostMapping("save")
-    public Response<QuestionTemplateDetail> save(@RequestBody QuestionTemplateDetail questionTemplateDetail) {
-        return questionTemplateDetailService.saveEntity(questionTemplateDetail);
+    public Response<QuestionTemplateDetail> save(@RequestBody @Validated QuestionTemplateDetailVO questionTemplateDetailVO) {
+        return questionTemplateDetailService.saveEntity(questionTemplateDetailVO);
+    }
+
+    @PostMapping("batchSave")
+    public Response<Boolean> batchSave(@RequestBody List<QuestionTemplateDetailVO> questionTemplateDetailVOList) {
+        return questionTemplateDetailService.batchSave(questionTemplateDetailVOList);
     }
 
     @PostMapping("delete")

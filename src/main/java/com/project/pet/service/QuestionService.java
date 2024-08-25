@@ -1,19 +1,111 @@
 package com.project.pet.service;
 
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.project.pet.domain.Answer;
 import com.project.pet.domain.Question;
 import com.project.pet.domain.Response;
+import com.project.pet.domain.ResponseFactory;
+import com.project.pet.domain.vo.AnswerVO;
+import com.project.pet.domain.vo.QuestionInfoVO;
+import com.project.pet.domain.vo.QuestionVO;
+import com.project.pet.mapper.QuestionMapper;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 /**
- * 问题服务
+ * 问题服务接口
  *
  * @Author 邹强
  * @Date 2024/7/7
  * @Version 1.0.0
  */
-public interface QuestionService extends IService<Question> {
+@Service
+@Slf4j
+public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
 
-    Response<Question> saveEntity(Question question);
+    @Autowired
+    private AnswerService answerService;
 
-    Response<Boolean> deleteEntity(String id);
+    public Response<List<Question>> find(Question question) {
+        return null;
+    }
+
+    /**
+     * 保存问题信息
+     *
+     * @param questionInfoVO
+     * @return
+     */
+    @Transactional
+    public Response<Question> saveInfo(QuestionInfoVO questionInfoVO) {
+        Response<Question> response = ResponseFactory.success();
+        try {
+            Question question = new Question();
+            BeanUtils.copyProperties(questionInfoVO.getQuestion(), question);
+            boolean created = this.save(question);
+            if (!created) {
+                response = ResponseFactory.error(null);
+            }
+            response = ResponseFactory.success(question);
+            Integer index = 0;
+            for (AnswerVO answerVO : questionInfoVO.getAnswers()) {
+                Answer answer = new Answer();
+                BeanUtils.copyProperties(answerVO, answer);
+                answer.setQuestionId(question.getId());
+                answer.setIndex(index);
+
+                answerService.save(answer);
+                index++;
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error(null);
+        }
+        return response;
+    }
+
+    /**
+     * 创建
+     *
+     * @param questionVO
+     * @return
+     */
+    public Response<Question> saveEntity(QuestionVO questionVO) {
+        Response<Question> response = ResponseFactory.success();
+        try {
+            Question question = new Question();
+            BeanUtils.copyProperties(questionVO, question);
+            boolean created = this.save(question);
+            if (!created) {
+                response = ResponseFactory.error(null);
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error(null);
+        }
+        return response;
+    }
+
+    /**
+     * 删除
+     *
+     * @param id
+     * @return
+     */
+    public Response<Boolean> deleteEntity(String id) {
+        Response<Boolean> response = ResponseFactory.success(Boolean.TRUE);
+        try {
+            this.getBaseMapper().deleteById(id);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error(Boolean.FALSE);
+        }
+
+        return response;
+    }
 }

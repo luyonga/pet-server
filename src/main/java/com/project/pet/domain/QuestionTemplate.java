@@ -17,7 +17,6 @@ import lombok.experimental.Accessors;
 @Accessors(chain = true)
 public class QuestionTemplate extends Model {
     private String id;
-    private String code;
     private String category;
     private String type;
     private String outline;

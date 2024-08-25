@@ -3,8 +3,11 @@ package com.project.pet.controller;
 import com.project.pet.base.domain.RecordCmd;
 import com.project.pet.domain.Question;
 import com.project.pet.domain.Response;
+import com.project.pet.domain.vo.QuestionInfoVO;
+import com.project.pet.domain.vo.QuestionVO;
 import com.project.pet.service.QuestionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -27,8 +30,13 @@ public class QuestionController {
     }
 
     @PostMapping("save")
-    public Response<Question> save(@RequestBody Question question) {
-        return questionService.saveEntity(question);
+    public Response<Question> save(@RequestBody @Validated QuestionVO questionVO) {
+        return questionService.saveEntity(questionVO);
+    }
+
+    @PostMapping("saveInfo")
+    public Response<Question> saveInfo(@RequestBody @Validated QuestionInfoVO questionInfoVO) {
+        return questionService.saveInfo(questionInfoVO);
     }
 
     @PostMapping("delete")

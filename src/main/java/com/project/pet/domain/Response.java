@@ -26,11 +26,11 @@ public class Response<T> {
         this.setData(data);
     }
 
-    public boolean success() {
+    public boolean isSuccess() {
         return SUCCESS_CODE.equals(code);
     }
 
-    public boolean error() {
-        return !success();
+    public boolean isError() {
+        return !isSuccess();
     }
 }

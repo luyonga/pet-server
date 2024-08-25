@@ -19,33 +19,49 @@ import java.util.Date;
 public class JwtUtil {
     private final String secret = "pet";
 
-    private final Long expiration = 360000L;
+    // 1个小时token过期
+    private final Long expiration = 60 * 60 * 1000L;
 
+    /**
+     * 生成token
+     *
+     * @param username
+     * @return
+     */
     public String generateToken(String username) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + expiration);
 
-        Algorithm algoritm = Algorithm.HMAC256(secret);
+        Algorithm algorithm = Algorithm.HMAC256(secret);
 
         return JWT.create()
                 .withSubject(username)
                 .withIssuedAt(now)
                 .withExpiresAt(expiryDate)
-                .sign(algoritm);
+                .sign(algorithm);
     }
 
-    public Integer getUsernameFromToken(String token) {
+    /**
+     * 根据token解析用户名
+     *
+     * @param token
+     * @return
+     */
+    public String getUsernameFromToken(String token) {
         try {
             DecodedJWT jwt = JWT.decode(token);
-            return Integer.valueOf(jwt.getSubject());
+            return String.valueOf(jwt.getSubject());
         } catch (JWTDecodeException e) {
             return null;
         }
     }
 
-    /*
+    /**
      * 判断token是否过期
-     * */
+     *
+     * @param token
+     * @return
+     */
     public boolean isTokenValid(String token) {
         try {
             Algorithm algorithm = Algorithm.HMAC256(secret);
@@ -56,10 +72,12 @@ public class JwtUtil {
         }
     }
 
-    /*
+    /**
      * 刷新token
-     * */
-
+     *
+     * @param token
+     * @return
+     */
     public String refreshToken(String token) {
         try {
             DecodedJWT jwt = JWT.decode(token);

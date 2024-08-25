@@ -1,16 +1,18 @@
 package com.project.pet.controller;
 
 import com.project.pet.base.domain.RecordCmd;
-import com.project.pet.domain.Question;
 import com.project.pet.domain.QuestionTemplate;
 import com.project.pet.domain.Response;
-import com.project.pet.service.QuestionService;
+import com.project.pet.domain.vo.QuestionTemplateVO;
 import com.project.pet.service.QuestionTemplateService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * 问题模板
@@ -26,14 +28,24 @@ public class QuestionTemplateController {
     @Autowired
     private QuestionTemplateService questionTemplateService;
 
+    @PostMapping("find")
+    public Response<List<QuestionTemplate>> find(@RequestBody QuestionTemplateVO questionTemplateVO) {
+        return questionTemplateService.find(questionTemplateVO);
+    }
+
     @PostMapping("get")
     public QuestionTemplate getById(@RequestBody RecordCmd recordCmd) {
         return questionTemplateService.getById(recordCmd.getId());
     }
 
+    @PostMapping("getInfo")
+    public QuestionTemplate getInfo(@RequestBody RecordCmd recordCmd) {
+        return questionTemplateService.getById(recordCmd.getId());
+    }
+
     @PostMapping("save")
-    public Response<QuestionTemplate> save(@RequestBody QuestionTemplate questionTemplate) {
-        return questionTemplateService.saveEntity(questionTemplate);
+    public Response<QuestionTemplate> save(@RequestBody @Validated QuestionTemplateVO questionTemplateVO) {
+        return questionTemplateService.saveEntity(questionTemplateVO);
     }
 
     @PostMapping("delete")

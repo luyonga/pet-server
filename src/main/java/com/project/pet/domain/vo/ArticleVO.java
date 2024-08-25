@@ -6,13 +6,12 @@ import lombok.Data;
 /**
  * 文章视图
  *
- *
  * @Author 邹强
  * @Date 2024/7/14
  * @Version 1.0.0
  */
 @Data
-public class ArticleVo {
+public class ArticleVO {
 
     private int id;
 
