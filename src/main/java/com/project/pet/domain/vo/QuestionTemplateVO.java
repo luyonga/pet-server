@@ -11,7 +11,7 @@ import lombok.Data;
  * @Version 1.0.0
  */
 @Data
-public class QuestionTemplateVO {
+public class QuestionTemplateVO extends PageQry {
     private String id;
     @NotBlank(message = "分类不能为空")
     private String category;

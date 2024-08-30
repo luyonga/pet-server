@@ -2,10 +2,8 @@ package com.project.pet.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.project.pet.domain.Question;
-import com.project.pet.domain.QuestionTemplateDetail;
-import com.project.pet.domain.Response;
-import com.project.pet.domain.ResponseFactory;
+import com.project.pet.domain.*;
+import com.project.pet.domain.vo.QuestionInfoVO;
 import com.project.pet.domain.vo.QuestionTemplateDetailGroupVO;
 import com.project.pet.domain.vo.QuestionTemplateDetailVO;
 import com.project.pet.domain.vo.QuestionTemplateVO;
@@ -33,6 +31,8 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
 
     @Autowired
     private QuestionService questionService;
+    @Autowired
+    private DiagnoseService diagnoseService;
 
     /**
      * 查询阶段所有问题
@@ -45,18 +45,27 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
         QueryWrapper<QuestionTemplateDetail> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda()
                 .eq(QuestionTemplateDetail::getQuestionTemplateId, questionTemplateDetailGroupVO.getQuestionTemplateId())
-                .eq(QuestionTemplateDetail::getGroupIndex, questionTemplateDetailGroupVO.getGroupIndex())
+                .orderByAsc(QuestionTemplateDetail::getGroupIndex)
                 .orderByAsc(QuestionTemplateDetail::getIndex);
         List<QuestionTemplateDetail> questionTemplateDetails = this.list(queryWrapper);
         if (CollectionUtils.isEmpty(questionTemplateDetails)) {
             return result;
+        }
+        // 获取诊断
+        Diagnose diagnose = new Diagnose();
+        if (questionTemplateDetailGroupVO.getGetDiagnose()) {
+            Response<Diagnose> response = diagnoseService.getByQuestionTemplateId(questionTemplateDetailGroupVO.getQuestionTemplateId());
+            if (response.isSuccess()) {
+                diagnose = response.getData();
+            }
         }
         // 复制问题模板明细数据
         List<QuestionTemplateDetailVO> questionTemplateDetailVOList = new ArrayList<>();
         for (QuestionTemplateDetail questionTemplateDetail : questionTemplateDetails) {
             QuestionTemplateDetailVO questionTemplateDetailVO = new QuestionTemplateDetailVO();
             BeanUtils.copyProperties(questionTemplateDetail, questionTemplateDetailVO);
-
+            QuestionInfoVO questionInfoVO = questionService.getQuestionInfoVO(diagnose.getId(), questionTemplateDetail.getId(), questionTemplateDetail.getQuestionId(), questionTemplateDetailGroupVO.getGetDiagnose());
+            questionTemplateDetailVO.setQuestionInfo(questionInfoVO);
             questionTemplateDetailVOList.add(questionTemplateDetailVO);
         }
 

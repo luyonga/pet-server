@@ -20,6 +20,9 @@ public class QuestionInfoVO {
     @Valid
     private QuestionVO question;
 
+    private String answerId;
+    private String answerDescription;
+
     @Valid
     private List<AnswerVO> answers;
 }

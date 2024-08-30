@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
  * @Version 1.0.0
  */
 @RestController
-    @RequestMapping("/pet/question")
+@RequestMapping("/pet/question")
 public class QuestionController {
 
     @Autowired

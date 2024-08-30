@@ -1,5 +1,6 @@
 package com.project.pet.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.project.pet.base.domain.RecordCmd;
 import com.project.pet.domain.QuestionTemplate;
 import com.project.pet.domain.Response;
@@ -29,7 +30,7 @@ public class QuestionTemplateController {
     private QuestionTemplateService questionTemplateService;
 
     @PostMapping("find")
-    public Response<List<QuestionTemplate>> find(@RequestBody QuestionTemplateVO questionTemplateVO) {
+    public Response<Page<QuestionTemplate>> find(@RequestBody QuestionTemplateVO questionTemplateVO) {
         return questionTemplateService.find(questionTemplateVO);
     }
 

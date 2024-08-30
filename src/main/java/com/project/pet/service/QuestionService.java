@@ -1,10 +1,7 @@
 package com.project.pet.service;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.project.pet.domain.Answer;
-import com.project.pet.domain.Question;
-import com.project.pet.domain.Response;
-import com.project.pet.domain.ResponseFactory;
+import com.project.pet.domain.*;
 import com.project.pet.domain.vo.AnswerVO;
 import com.project.pet.domain.vo.QuestionInfoVO;
 import com.project.pet.domain.vo.QuestionVO;
@@ -30,9 +27,37 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
 
     @Autowired
     private AnswerService answerService;
+    @Autowired
+    private DiagnoseDetailService diagnoseDetailService;
 
     public Response<List<Question>> find(Question question) {
         return null;
+    }
+
+    /**
+     * 获取
+     *
+     * @param questionId
+     * @return
+     */
+    public QuestionInfoVO getQuestionInfoVO(String diagnoseId, String questionTemplateDetailId, String questionId, Boolean getDiagnose) {
+        QuestionInfoVO questionInfoVO = new QuestionInfoVO();
+        QuestionVO questionVO = new QuestionVO();
+        questionInfoVO.setQuestion(questionVO);
+
+        Question question = this.getById(questionId);
+        BeanUtils.copyProperties(question, questionVO);
+        if (getDiagnose) {
+            Response<DiagnoseDetail> response = diagnoseDetailService.getByQuestionTemplateDetailId(diagnoseId, questionTemplateDetailId);
+            if (response.isSuccess()) {
+                questionInfoVO.setAnswerId(response.getData().getAnswerId());
+                questionInfoVO.setAnswerDescription(response.getData().getAnswerDescription());
+            }
+        }
+
+        questionInfoVO.setAnswers(answerService.getAnswersByQuestionId(questionId));
+
+        return questionInfoVO;
     }
 
     /**

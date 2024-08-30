@@ -1,7 +1,6 @@
 package com.project.pet.domain.vo;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
 
@@ -15,13 +14,13 @@ import java.util.List;
  * @Version 1.0.0
  */
 @Data
-public class QuestionTemplateDetailGroupVO {
+public class QuestionTemplateDetailGroupVO extends PageQry {
     @NotBlank(message = "问题模板ID不能为空")
     private String questionTemplateId;
-    @NotNull(message = "分组序号不能为空")
     @PositiveOrZero(message = "分组序号不能小于0")
     private Integer groupIndex;
     private String group;
     private List<QuestionTemplateDetailVO> questionTemplateDetailList;
+    private Boolean getDiagnose = Boolean.FALSE;
     private Boolean hasNextGroup;
 }

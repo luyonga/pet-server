@@ -1,9 +1,15 @@
 package com.project.pet.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.project.pet.domain.Answer;
+import com.project.pet.domain.vo.AnswerVO;
 import com.project.pet.mapper.AnswerMapper;
+import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @Author 邹强
@@ -12,4 +18,26 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class AnswerService extends ServiceImpl<AnswerMapper, Answer> {
+
+    /**
+     * 获取所有答案
+     *
+     * @param questionId
+     * @return
+     */
+    public List<AnswerVO> getAnswersByQuestionId(String questionId) {
+        List<AnswerVO> answerVOS = new ArrayList<>();
+        QueryWrapper<Answer> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda()
+                .eq(Answer::getQuestionId, questionId)
+                .orderByAsc(Answer::getIndex);
+        List<Answer> answers = this.getBaseMapper().selectList(queryWrapper);
+        for (Answer answer : answers) {
+            AnswerVO answerVO = new AnswerVO();
+            BeanUtils.copyProperties(answer, answerVO);
+
+            answerVOS.add(answerVO);
+        }
+        return answerVOS;
+    }
 }

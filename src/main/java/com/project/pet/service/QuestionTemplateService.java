@@ -1,11 +1,11 @@
 package com.project.pet.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.project.pet.domain.QuestionTemplate;
 import com.project.pet.domain.Response;
 import com.project.pet.domain.ResponseFactory;
-import com.project.pet.domain.vo.QuestionTemplateDetailVO;
 import com.project.pet.domain.vo.QuestionTemplateVO;
 import com.project.pet.mapper.QuestionTemplateMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -31,15 +31,16 @@ public class QuestionTemplateService extends ServiceImpl<QuestionTemplateMapper,
      *
      * @return
      */
-    public Response<List<QuestionTemplate>> find(QuestionTemplateVO questionTemplateVO) {
-        Response<List<QuestionTemplate>> response = ResponseFactory.success();
+    public Response<Page<QuestionTemplate>> find(QuestionTemplateVO questionTemplateVO) {
+        Response<Page<QuestionTemplate>> response = ResponseFactory.success();
         QueryWrapper<QuestionTemplate> queryWrapper = new QueryWrapper<>();
         queryWrapper.lambda()
                 .eq(StringUtils.isNotBlank(questionTemplateVO.getCategory()), QuestionTemplate::getCategory, questionTemplateVO.getCategory())
                 .eq(StringUtils.isNotBlank(questionTemplateVO.getType()), QuestionTemplate::getType, questionTemplateVO.getType())
                 .like(StringUtils.isNotBlank(questionTemplateVO.getOutline()), QuestionTemplate::getOutline, questionTemplateVO.getOutline());
-        List<QuestionTemplate> questionTemplates = this.getBaseMapper().selectList(queryWrapper);
-        response.setData(questionTemplates);
+        Page<QuestionTemplate> page = new Page<>(questionTemplateVO.getPageIndex(), questionTemplateVO.getPageSize(), false);
+        this.getBaseMapper().selectPage(page, queryWrapper);
+        response.setData(page);
         return response;
     }
 

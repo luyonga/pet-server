@@ -11,5 +11,7 @@ import lombok.Data;
  */
 @Data
 public class Diagnose {
-    private int id;
+    private String id;
+    private String questionTemplateId;
+    private String userId;
 }
