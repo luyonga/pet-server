@@ -61,13 +61,11 @@ import com.bmuschko.gradle.docker.tasks.image.*
 task buildLatestImage(type: DockerBuildImage) {
 	dependsOn dockerBuildImage
 	inputDir = file('build/docker')
-	images.add("${group}.${rootProject.name}:${version}")
 }
 
 docker {
-	url = 'tcp://117.172.245.228:2375'
 	springBootApplication {
-		baseImage = 'openjdk:11-alpine'
+		baseImage = 'openjdk:11'
 		ports = [8080]
 		jvmArgs = []
 	}
