@@ -1,7 +1,8 @@
 package com.project.pet.domain.vo;
 
-import jakarta.validation.constraints.NotBlank;
+import javax.validation.constraints.NotBlank;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * 问题视图
@@ -11,6 +12,7 @@ import lombok.Data;
  * @Version 1.0.0
  */
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class QuestionVO {
     private String id;
     @NotBlank(message = "问题标题不能为空")

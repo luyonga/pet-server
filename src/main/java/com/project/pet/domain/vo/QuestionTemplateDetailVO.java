@@ -1,9 +1,10 @@
 package com.project.pet.domain.vo;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * 问题模板明细视图
@@ -13,6 +14,7 @@ import lombok.Data;
  * @Version 1.0.0
  */
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class QuestionTemplateDetailVO {
     private String id;
     @NotBlank(message = "问题模板不能为空")

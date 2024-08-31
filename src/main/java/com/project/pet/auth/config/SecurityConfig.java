@@ -48,8 +48,8 @@ public class SecurityConfig {
         // httpBasic验证
         //                    conf.ignoringRequestMatchers("")
         http
-                .authorizeHttpRequests((auth) -> {
-                    auth.requestMatchers("/login").permitAll();
+                .authorizeRequests((auth) -> {
+                    auth.antMatchers("/login").permitAll();
                     auth.anyRequest().authenticated();
 //                    auth.requestMatchers("/**").permitAll();
 //                    auth.anyRequest().hasAnyAuthority("page:index");

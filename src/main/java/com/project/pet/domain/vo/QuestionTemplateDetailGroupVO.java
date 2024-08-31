@@ -1,9 +1,10 @@
 package com.project.pet.domain.vo;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.PositiveOrZero;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.PositiveOrZero;
 import java.util.List;
 
 /**
@@ -14,6 +15,7 @@ import java.util.List;
  * @Version 1.0.0
  */
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class QuestionTemplateDetailGroupVO extends PageQry {
     @NotBlank(message = "问题模板ID不能为空")
     private String questionTemplateId;

@@ -1,9 +1,10 @@
 package com.project.pet.domain.vo;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -14,6 +15,7 @@ import java.util.List;
  * @Version 1.0.0
  */
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class QuestionInfoVO {
 
     @NotNull(message = "问题不能为空")

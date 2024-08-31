@@ -1,6 +1,7 @@
 package com.project.pet.domain.vo;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * @Author 邹强
@@ -8,6 +9,7 @@ import lombok.Data;
  * @Version 1.0.0
  */
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class PageQry {
     private Integer pageIndex = 0;
     private Integer pageSize = 50;

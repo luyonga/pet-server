@@ -1,7 +1,8 @@
 package com.project.pet.domain.vo;
 
-import jakarta.validation.constraints.NotBlank;
+import javax.validation.constraints.NotBlank;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * 答案视图
@@ -11,6 +12,7 @@ import lombok.Data;
  * @Version 1.0.0
  */
 @Data
+@EqualsAndHashCode(callSuper=false)
 public class AnswerVO {
     private String id;
     private String questionId;
