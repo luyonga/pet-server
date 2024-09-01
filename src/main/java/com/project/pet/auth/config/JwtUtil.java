@@ -19,8 +19,8 @@ import java.util.Date;
 public class JwtUtil {
     private final String secret = "pet";
 
-    // 1个小时token过期
-    private final Long expiration = 60 * 60 * 1000L;
+    // 24个小时token过期
+    private final Long expiration = 24 * 60 * 60 * 1000L;
 
     /**
      * 生成token

@@ -6,6 +6,8 @@ spring:
         url: jdbc:mysql://117.172.245.228:33306/pet?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
         username: guixi
         password: fc@guixi@
+        tomcat:
+            validation-interval: 30000
 
 mybatis-plus:
     configuration:
@@ -26,3 +28,6 @@ socketio:
     ipWin: localhost
     ipLinux: localhost
     port: 3000
+
+upload:
+    path: C:/pet/images/
