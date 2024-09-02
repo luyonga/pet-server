@@ -4,6 +4,8 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
+ * 分页
+ *
  * @Author 邹强
  * @Date 2024/7/14
  * @Version 1.0.0

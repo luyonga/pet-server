@@ -5,8 +5,12 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.project.pet.auth.config.JwtUtil;
 import com.project.pet.auth.domain.LoginDto;
 import com.project.pet.auth.domain.PetUserDetail;
+import com.project.pet.domain.Response;
+import com.project.pet.domain.ResponseFactory;
 import com.project.pet.domain.User;
+import com.project.pet.domain.vo.UserVO;
 import com.project.pet.mapper.UserMapper;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -50,12 +54,12 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(username, password);
 
         Authentication authenticate = authenticationManager.authenticate(authenticationToken);
-        if(authenticate == null){
+        if (authenticate == null) {
             return "用户名或密码错误";
         }
         // 获取返回的用户信息
         Object principal = authenticate.getPrincipal();
-        PetUserDetail userDetail=(PetUserDetail) principal;
+        PetUserDetail userDetail = (PetUserDetail) principal;
         // 使用Jwt生成token，并将用户的id传入
         return jwtUtil.generateToken(userDetail.getUser().getUsername());
     }
@@ -74,5 +78,45 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         save(user);
 
         return "success";
+    }
+
+    /**
+     * 保存
+     *
+     * @param userVO
+     * @return
+     */
+    public Response<User> saveEntity(UserVO userVO) {
+        Response<User> response = ResponseFactory.success();
+        try {
+            User user = new User();
+            BeanUtils.copyProperties(userVO, user);
+            boolean created = this.save(user);
+            if (!created) {
+                response = ResponseFactory.error(null);
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error(null);
+        }
+        return response;
+    }
+
+    /**
+     * 删除
+     *
+     * @param id
+     * @return
+     */
+    public Response<Boolean> deleteEntity(String id) {
+        Response<Boolean> response = ResponseFactory.success(Boolean.TRUE);
+        try {
+            this.getBaseMapper().deleteById(id);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error(Boolean.FALSE);
+        }
+
+        return response;
     }
 }
