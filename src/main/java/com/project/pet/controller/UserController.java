@@ -36,8 +36,8 @@ public class UserController {
     }
 
     @PostMapping("list")
-    public Response<List<User>> list(@RequestBody RecordCmd recordCmd) {
-        return ResponseFactory.success(userService.list());
+    public Response<List<User>> list(@RequestBody UserVO userVO) {
+        return userService.list(userVO);
     }
 
     @PostMapping("save")

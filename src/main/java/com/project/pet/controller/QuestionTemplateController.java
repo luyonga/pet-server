@@ -35,13 +35,8 @@ public class QuestionTemplateController {
     }
 
     @PostMapping("get")
-    public QuestionTemplate getById(@RequestBody RecordCmd recordCmd) {
-        return questionTemplateService.getById(recordCmd.getId());
-    }
-
-    @PostMapping("getInfo")
-    public QuestionTemplate getInfo(@RequestBody RecordCmd recordCmd) {
-        return questionTemplateService.getById(recordCmd.getId());
+    public Response<QuestionTemplate> get(@RequestBody RecordCmd recordCmd) {
+        return questionTemplateService.get(recordCmd.getId());
     }
 
     @PostMapping("save")

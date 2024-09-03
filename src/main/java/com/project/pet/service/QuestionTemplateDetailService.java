@@ -35,48 +35,76 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
     private DiagnoseService diagnoseService;
 
     /**
+     * id查询
+     *
+     * @param id
+     * @return
+     */
+    public Response<QuestionTemplateDetail> get(String id) {
+        Response<QuestionTemplateDetail> response = ResponseFactory.success();
+        try {
+            QuestionTemplateDetail questionTemplateDetail = getById(id);
+            response.setData(questionTemplateDetail);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error();
+        }
+
+        return response;
+    }
+
+    /**
      * 查询阶段所有问题
      *
      * @param questionTemplateDetailGroupVO
      * @return
      */
-    public QuestionTemplateDetailGroupVO getGroupInfo(QuestionTemplateDetailGroupVO questionTemplateDetailGroupVO) {
-        QuestionTemplateDetailGroupVO result = new QuestionTemplateDetailGroupVO();
-        QueryWrapper<QuestionTemplateDetail> queryWrapper = new QueryWrapper<>();
-        queryWrapper.lambda()
-                .eq(QuestionTemplateDetail::getQuestionTemplateId, questionTemplateDetailGroupVO.getQuestionTemplateId())
-                .orderByAsc(QuestionTemplateDetail::getGroupIndex)
-                .orderByAsc(QuestionTemplateDetail::getIndex);
-        List<QuestionTemplateDetail> questionTemplateDetails = this.list(queryWrapper);
-        if (CollectionUtils.isEmpty(questionTemplateDetails)) {
-            return result;
-        }
-        // 获取诊断
-        Diagnose diagnose = new Diagnose();
-        if (questionTemplateDetailGroupVO.getGetDiagnose()) {
-            Response<Diagnose> response = diagnoseService.getByQuestionTemplateId(questionTemplateDetailGroupVO.getQuestionTemplateId());
-            if (response.isSuccess()) {
-                diagnose = response.getData();
+    public Response<QuestionTemplateDetailGroupVO> getGroupInfo(QuestionTemplateDetailGroupVO questionTemplateDetailGroupVO) {
+        Response<QuestionTemplateDetailGroupVO> response = ResponseFactory.error();
+        try {
+            QuestionTemplateDetailGroupVO result = new QuestionTemplateDetailGroupVO();
+            QueryWrapper<QuestionTemplateDetail> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda()
+                    .eq(QuestionTemplateDetail::getQuestionTemplateId, questionTemplateDetailGroupVO.getQuestionTemplateId())
+                    .orderByAsc(QuestionTemplateDetail::getGroupIndex)
+                    .orderByAsc(QuestionTemplateDetail::getIndex);
+            List<QuestionTemplateDetail> questionTemplateDetails = this.list(queryWrapper);
+            if (CollectionUtils.isEmpty(questionTemplateDetails)) {
+                response = ResponseFactory.error();
+                return response;
             }
-        }
-        // 复制问题模板明细数据
-        List<QuestionTemplateDetailVO> questionTemplateDetailVOList = new ArrayList<>();
-        for (QuestionTemplateDetail questionTemplateDetail : questionTemplateDetails) {
-            QuestionTemplateDetailVO questionTemplateDetailVO = new QuestionTemplateDetailVO();
-            BeanUtils.copyProperties(questionTemplateDetail, questionTemplateDetailVO);
-            QuestionInfoVO questionInfoVO = questionService.getQuestionInfoVO(diagnose.getId(), questionTemplateDetail.getId(), questionTemplateDetail.getQuestionId(), questionTemplateDetailGroupVO.getGetDiagnose());
-            questionTemplateDetailVO.setQuestionInfo(questionInfoVO);
-            questionTemplateDetailVOList.add(questionTemplateDetailVO);
+            // 获取诊断
+            Diagnose diagnose = new Diagnose();
+            if (questionTemplateDetailGroupVO.getGetDiagnose()) {
+                Response<Diagnose> res = diagnoseService.getByQuestionTemplateId(questionTemplateDetailGroupVO.getQuestionTemplateId());
+                if (res.isSuccess()) {
+                    diagnose = res.getData();
+                }
+            }
+            // 复制问题模板明细数据
+            List<QuestionTemplateDetailVO> questionTemplateDetailVOList = new ArrayList<>();
+            for (QuestionTemplateDetail questionTemplateDetail : questionTemplateDetails) {
+                QuestionTemplateDetailVO questionTemplateDetailVO = new QuestionTemplateDetailVO();
+                BeanUtils.copyProperties(questionTemplateDetail, questionTemplateDetailVO);
+                QuestionInfoVO questionInfoVO = questionService.getQuestionInfoVO(diagnose.getId(), questionTemplateDetail.getId(), questionTemplateDetail.getQuestionId(), questionTemplateDetailGroupVO.getGetDiagnose());
+                questionTemplateDetailVO.setQuestionInfo(questionInfoVO);
+                questionTemplateDetailVOList.add(questionTemplateDetailVO);
+            }
+
+            //包装返回结果
+            result.setQuestionTemplateId(questionTemplateDetailGroupVO.getQuestionTemplateId());
+            result.setGroupIndex(questionTemplateDetailGroupVO.getGroupIndex());
+            result.setGroup(questionTemplateDetails.get(0).getGroup());
+            result.setQuestionTemplateDetailList(questionTemplateDetailVOList);
+            result.setHasNextGroup(this.hasNextGroup(questionTemplateDetailGroupVO.getQuestionTemplateId(), questionTemplateDetailGroupVO.getGroupIndex()));
+
+            response.setData(result);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error();
         }
 
-        //包装返回结果
-        result.setQuestionTemplateId(questionTemplateDetailGroupVO.getQuestionTemplateId());
-        result.setGroupIndex(questionTemplateDetailGroupVO.getGroupIndex());
-        result.setGroup(questionTemplateDetails.get(0).getGroup());
-        result.setQuestionTemplateDetailList(questionTemplateDetailVOList);
-        result.setHasNextGroup(this.hasNextGroup(questionTemplateDetailGroupVO.getQuestionTemplateId(), questionTemplateDetailGroupVO.getGroupIndex()));
-
-        return result;
+        return response;
     }
 
     /**

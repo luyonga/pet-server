@@ -29,8 +29,8 @@ public class ArticleController {
     private ImageService imageService;
 
     @PostMapping("get")
-    public Article getById(@RequestBody RecordCmd recordCmd) {
-        return articleService.getById(recordCmd.getId());
+    public Response<Article> getById(@RequestBody RecordCmd recordCmd) {
+        return articleService.get(recordCmd.getId());
     }
 
     @PostMapping("list")

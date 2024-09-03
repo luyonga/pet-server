@@ -1,6 +1,7 @@
 package com.project.pet.auth.controller;
 
 import com.project.pet.auth.domain.LoginDto;
+import com.project.pet.domain.Response;
 import com.project.pet.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -26,12 +27,12 @@ public class LoginController {
      * @return
      */
     @PostMapping("login")
-    public String login(@RequestBody LoginDto loginDto) {
+    public Response<String> login(@RequestBody LoginDto loginDto) {
         return userService.login(loginDto.getUsername(), loginDto.getPassword());
     }
 
     @PostMapping("register")
-    public String register(@RequestBody LoginDto loginDto) {
+    public Response<String> register(@RequestBody LoginDto loginDto) {
         return userService.register(loginDto);
     }
 }

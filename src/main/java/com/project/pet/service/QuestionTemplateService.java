@@ -27,6 +27,25 @@ import java.util.List;
 public class QuestionTemplateService extends ServiceImpl<QuestionTemplateMapper, QuestionTemplate> {
 
     /**
+     * 根据ID查询
+     *
+     * @param id
+     * @return
+     */
+    public Response<QuestionTemplate> get(String id) {
+        Response<QuestionTemplate> response = ResponseFactory.error();
+        try {
+            QuestionTemplate questionTemplate = this.getById(id);
+            response.setData(questionTemplate);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error();
+        }
+
+        return response;
+    }
+
+    /**
      * 查询模板
      *
      * @return

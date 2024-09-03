@@ -27,6 +27,19 @@ public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
         return null;
     }
 
+    public Response<Article> get(String id) {
+        Response<Article> response = ResponseFactory.success();
+        try {
+            Article article = this.getById(id);
+            response.setData(article);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error();
+        }
+
+        return response;
+    }
+
     /**
      * 创建
      *

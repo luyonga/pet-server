@@ -35,6 +35,25 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
     }
 
     /**
+     * 根据id查询
+     *
+     * @param id
+     * @return
+     */
+    public Response<Question> get(String id) {
+        Response<Question> response = ResponseFactory.success();
+        try {
+            Question question = this.getById(id);
+            response.setData(question);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error();
+        }
+
+        return response;
+    }
+
+    /**
      * 获取
      *
      * @param questionId

@@ -10,6 +10,8 @@ import com.project.pet.domain.ResponseFactory;
 import com.project.pet.domain.User;
 import com.project.pet.domain.vo.UserVO;
 import com.project.pet.mapper.UserMapper;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -18,6 +20,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -28,6 +31,7 @@ import java.util.UUID;
  * @Version 1.0.0
  */
 @Service
+@Slf4j
 public class UserService extends ServiceImpl<UserMapper, User> {
 
     @Autowired
@@ -50,18 +54,28 @@ public class UserService extends ServiceImpl<UserMapper, User> {
      * @param password
      * @return
      */
-    public String login(String username, String password) {
-        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(username, password);
+    public Response<String> login(String username, String password) {
+        Response<String> response = ResponseFactory.error();
+        try {
+            UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(username, password);
 
-        Authentication authenticate = authenticationManager.authenticate(authenticationToken);
-        if (authenticate == null) {
-            return "用户名或密码错误";
+            Authentication authenticate = authenticationManager.authenticate(authenticationToken);
+            if (authenticate == null) {
+                response = ResponseFactory.error("用户名或密码错误");
+                return response;
+            }
+            // 获取返回的用户信息
+            Object principal = authenticate.getPrincipal();
+            PetUserDetail userDetail = (PetUserDetail) principal;
+            // 使用Jwt生成token，并将用户的id传入
+            String token = jwtUtil.generateToken(userDetail.getUser().getUsername());
+            response = ResponseFactory.success(token);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error();
         }
-        // 获取返回的用户信息
-        Object principal = authenticate.getPrincipal();
-        PetUserDetail userDetail = (PetUserDetail) principal;
-        // 使用Jwt生成token，并将用户的id传入
-        return jwtUtil.generateToken(userDetail.getUser().getUsername());
+
+        return response;
     }
 
     /**
@@ -70,14 +84,23 @@ public class UserService extends ServiceImpl<UserMapper, User> {
      * @param loginDto
      * @return
      */
-    public String register(LoginDto loginDto) {
-        User user = new User();
-        user.setId(UUID.randomUUID().toString());
-        user.setUsername(loginDto.getUsername());
-        user.setPassword(passwordEncoder.encode(loginDto.getPassword()));
-        save(user);
+    public Response<String> register(LoginDto loginDto) {
+        Response<String> response = ResponseFactory.success();
+        try {
+            User user = new User();
+            user.setId(UUID.randomUUID().toString());
+            user.setUsername(loginDto.getUsername());
+            user.setPassword(passwordEncoder.encode(loginDto.getPassword()));
+            boolean created = save(user);
+            if (created) {
+                response = ResponseFactory.success();
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error();
+        }
 
-        return "success";
+        return response;
     }
 
     /**
@@ -115,6 +138,29 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         } catch (Exception e) {
             log.error(e.getMessage());
             response = ResponseFactory.error(Boolean.FALSE);
+        }
+
+        return response;
+    }
+
+    /**
+     * 查询列表
+     *
+     * @param userVO
+     * @return
+     */
+    public Response<List<User>> list(UserVO userVO) {
+        Response<List<User>> response = ResponseFactory.success();
+        try {
+            QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda()
+                    .eq(StringUtils.isNotBlank(userVO.getUsername()), User::getUsername, userVO.getUsername())
+                    .eq(StringUtils.isNotBlank(userVO.getStatus()), User::getStatus, userVO.getStatus());
+            List<User> list = this.getBaseMapper().selectList(queryWrapper);
+            response.setData(list);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error();
         }
 
         return response;

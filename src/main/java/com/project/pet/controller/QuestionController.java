@@ -25,8 +25,8 @@ public class QuestionController {
     private QuestionService questionService;
 
     @PostMapping("get")
-    public Question getById(@RequestBody RecordCmd recordCmd) {
-        return questionService.getById(recordCmd.getId());
+    public Response<Question> getById(@RequestBody RecordCmd recordCmd) {
+        return questionService.get(recordCmd.getId());
     }
 
     @PostMapping("save")

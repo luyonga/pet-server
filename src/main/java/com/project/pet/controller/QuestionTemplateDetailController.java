@@ -30,12 +30,12 @@ public class QuestionTemplateDetailController {
     private QuestionTemplateDetailService questionTemplateDetailService;
 
     @PostMapping("get")
-    public QuestionTemplateDetail getById(@RequestBody RecordCmd recordCmd) {
-        return questionTemplateDetailService.getById(recordCmd.getId());
+    public Response<QuestionTemplateDetail> getById(@RequestBody RecordCmd recordCmd) {
+        return questionTemplateDetailService.get(recordCmd.getId());
     }
 
     @PostMapping("getGroup")
-    public QuestionTemplateDetailGroupVO getGroup(@RequestBody @Validated QuestionTemplateDetailGroupVO questionTemplateDetailGroupVO) {
+    public Response<QuestionTemplateDetailGroupVO> getGroup(@RequestBody @Validated QuestionTemplateDetailGroupVO questionTemplateDetailGroupVO) {
         return questionTemplateDetailService.getGroupInfo(questionTemplateDetailGroupVO);
     }
 
