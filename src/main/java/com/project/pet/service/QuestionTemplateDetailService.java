@@ -7,6 +7,7 @@ import com.project.pet.domain.vo.QuestionInfoVO;
 import com.project.pet.domain.vo.QuestionTemplateDetailGroupVO;
 import com.project.pet.domain.vo.QuestionTemplateDetailVO;
 import com.project.pet.domain.vo.QuestionTemplateVO;
+import com.project.pet.domain.vo.QuestionVO;
 import com.project.pet.mapper.QuestionTemplateDetailMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -116,24 +117,24 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
     public Response<QuestionTemplateDetail> saveEntity(QuestionTemplateDetailVO questionTemplateDetailVO) {
         Response<QuestionTemplateDetail> response = ResponseFactory.success();
         try {
-            String questionId = questionTemplateDetailVO.getQuestionInfo().getQuestion().getId();
-            // 如果不是已选问题，额外保存此问题
-            if (StringUtils.isBlank(questionId)) {
-                Response<Question> questionResponse = questionService.saveInfo(questionTemplateDetailVO.getQuestionInfo());
+            List<QuestionVO> questions = questionTemplateDetailVO.getQuestions();
+            for (QuestionVO question : questions) {
+                // 如果不是已选问题，额外保存此问题
+                Response<Question> questionResponse = questionService.saveInfo(question);
                 if (questionResponse.isError()) {
                     return ResponseFactory.error(null, "问题保存失败");
                 }
-                questionId = questionResponse.getData().getId();
+                String questionId = questionResponse.getData().getId();
+                QuestionTemplateDetail questionTemplateDetail = new QuestionTemplateDetail();
+                BeanUtils.copyProperties(questionTemplateDetailVO, questionTemplateDetail);
+                questionTemplateDetail.setGroupIndex(this.getNextGroupIndex(questionTemplateDetail.getQuestionTemplateId()));
+                questionTemplateDetail.setQuestionId(questionId);
+                boolean created = this.save(questionTemplateDetail);
+                if (!created) {
+                    response = ResponseFactory.error(null);
+                }
+                response = ResponseFactory.success(questionTemplateDetail);
             }
-            QuestionTemplateDetail questionTemplateDetail = new QuestionTemplateDetail();
-            BeanUtils.copyProperties(questionTemplateDetailVO, questionTemplateDetail);
-            questionTemplateDetail.setGroupIndex(this.getNextGroupIndex(questionTemplateDetail.getQuestionTemplateId()));
-            questionTemplateDetail.setQuestionId(questionId);
-            boolean created = this.save(questionTemplateDetail);
-            if (!created) {
-                response = ResponseFactory.error(null);
-            }
-            response = ResponseFactory.success(questionTemplateDetail);
         } catch (Exception e) {
             log.error(e.getMessage());
             response = ResponseFactory.error(null);
@@ -147,10 +148,13 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
      * @param questionTemplateDetailVOList
      * @return response
      */
-    public Response<Boolean> batchSave(List<QuestionTemplateDetailVO> questionTemplateDetailVOList) {
+    public Response<Boolean> batchSave(String templateId, List<QuestionTemplateDetailVO> questionTemplateDetailVOList) {
         Response<Boolean> response = ResponseFactory.success();
         List<String> savedIds = new ArrayList<>();
         try {
+            //
+            this.deleteEntity(templateId);
+            //
             for (QuestionTemplateDetailVO questionTemplateDetailVO : questionTemplateDetailVOList) {
                 Response<QuestionTemplateDetail> singleResponse = this.saveEntity(questionTemplateDetailVO);
                 QuestionTemplateDetail questionTemplateDetail = singleResponse.getData();

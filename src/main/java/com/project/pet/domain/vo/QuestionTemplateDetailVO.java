@@ -1,5 +1,7 @@
 package com.project.pet.domain.vo;
 
+import java.util.List;
+
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
@@ -27,4 +29,5 @@ public class QuestionTemplateDetailVO {
     @NotNull
     @Valid
     private QuestionInfoVO questionInfo;
+    private List<QuestionVO> questions;
 }

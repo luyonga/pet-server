@@ -1,0 +1,37 @@
+spring:
+    main:
+        allow-circular-references: true
+    datasource:
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        url: jdbc:mysql://117.172.245.228:33306/pet?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+        username: guixi
+        password: fc@guixi@
+        tomcat:
+            validation-interval: 30000
+        hikari:
+            minimum-idle: 1
+            maximum-pool-size: 5
+            idle-timeout: 10000
+
+mybatis-plus:
+    configuration:
+        map-underscore-to-camel-case: false
+        auto-mapping-behavior: full
+        log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    mapper-locations: classpath*:mapper/**/*Mapper.xml
+    global-config:
+        # 逻辑删除配置
+        db-config:
+            # 删除前
+            logic-not-delete-value: 1
+            # 删除后
+            logic-delete-value: 0
+            table-underline: true
+
+socketio:
+    ipWin: localhost
+    ipLinux: localhost
+    port: 3000
+
+upload:
+    path: C:/pet/images/

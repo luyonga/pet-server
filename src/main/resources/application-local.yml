@@ -8,6 +8,10 @@ spring:
         password: fc@guixi@
         tomcat:
             validation-interval: 30000
+        hikari:
+            minimum-idle: 1
+            maximum-pool-size: 5
+            idle-timeout: 10000
 
 mybatis-plus:
     configuration:

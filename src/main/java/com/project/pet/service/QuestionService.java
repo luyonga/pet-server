@@ -86,18 +86,24 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
      * @return
      */
     @Transactional
-    public Response<Question> saveInfo(QuestionInfoVO questionInfoVO) {
+    public Response<Question> saveInfo(QuestionVO questionVO) {
         Response<Question> response = ResponseFactory.success();
         try {
+            // delete
+            String questionId = questionVO.getId();
+            this.deleteEntity(questionId);
+            answerService.deleteByQuestionId(questionId);
+            //
+            
             Question question = new Question();
-            BeanUtils.copyProperties(questionInfoVO.getQuestion(), question);
+            BeanUtils.copyProperties(questionVO, question);
             boolean created = this.save(question);
             if (!created) {
                 response = ResponseFactory.error(null);
             }
             response = ResponseFactory.success(question);
             Integer index = 0;
-            for (AnswerVO answerVO : questionInfoVO.getAnswers()) {
+            for (AnswerVO answerVO : questionVO.getAnswers()) {
                 Answer answer = new Answer();
                 BeanUtils.copyProperties(answerVO, answer);
                 answer.setQuestionId(question.getId());

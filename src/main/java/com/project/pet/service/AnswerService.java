@@ -40,4 +40,12 @@ public class AnswerService extends ServiceImpl<AnswerMapper, Answer> {
         }
         return answerVOS;
     }
+
+    public int deleteByQuestionId(String questionId) {
+        QueryWrapper<Answer> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda()
+                .eq(Answer::getQuestionId, questionId);
+        return this.getBaseMapper().delete(queryWrapper);
+    }
+
 }

@@ -1,5 +1,7 @@
 package com.project.pet.domain.vo;
 
+import java.util.List;
+
 import javax.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -21,4 +23,5 @@ public class QuestionVO {
     private String description;
     @NotBlank(message = "问题类型不能为空")
     private String type;
+    private List<AnswerVO> answers;
 }
