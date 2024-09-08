@@ -54,12 +54,12 @@ public class ArticleController {
         return imageService.uploadImage(file);
     }
 
-    @PostMapping("addLike")
+    @PostMapping("addLikes")
     public Response<Boolean> addLike(@RequestBody RecordCmd recordCmd) {
         return articleService.addLikes(recordCmd.getId());
     }
 
-    @PostMapping("subLike")
+    @PostMapping("subLikes")
     public Response<Boolean> subLike(@RequestBody RecordCmd recordCmd) {
         return articleService.subLikes(recordCmd.getId());
     }
