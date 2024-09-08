@@ -17,5 +17,6 @@ public class DiagnoseVO {
     private String id;
     @NotBlank(message = "问题模板不能为空")
     private String questionTemplateId;
+    private String name;
     private String userId;
 }

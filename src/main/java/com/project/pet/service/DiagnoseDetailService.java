@@ -2,14 +2,16 @@ package com.project.pet.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.project.pet.domain.Article;
-import com.project.pet.domain.DiagnoseDetail;
-import com.project.pet.domain.Response;
-import com.project.pet.domain.ResponseFactory;
+import com.project.pet.auth.domain.PetUserDetail;
+import com.project.pet.domain.*;
+import com.project.pet.domain.vo.BatchDiagnoseVO;
 import com.project.pet.domain.vo.DiagnoseDetailVO;
 import com.project.pet.mapper.DiagnoseDetailMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -25,6 +27,11 @@ import java.util.List;
 @Service
 @Slf4j
 public class DiagnoseDetailService extends ServiceImpl<DiagnoseDetailMapper, DiagnoseDetail> {
+
+    @Autowired
+    private DiagnoseService diagnoseService;
+    @Autowired
+    private QuestionTemplateService questionTemplateService;
 
     /**
      * 创建
@@ -51,14 +58,36 @@ public class DiagnoseDetailService extends ServiceImpl<DiagnoseDetailMapper, Dia
     /**
      * 批量创建
      *
-     * @param diagnoseDetailVOList
+     * @param batchDiagnoseVO
      * @return
      */
-    public Response<Boolean> batchSaveEntity(List<DiagnoseDetailVO> diagnoseDetailVOList) {
+    public Response<Boolean> batchSaveEntity(BatchDiagnoseVO batchDiagnoseVO) {
         Response<Boolean> response = ResponseFactory.success();
         List<DiagnoseDetail> diagnoseDetailList = new ArrayList<>();
         try {
-            for (DiagnoseDetailVO diagnoseDetailVO : diagnoseDetailVOList) {
+            User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            QuestionTemplate questionTemplate = questionTemplateService.getById(batchDiagnoseVO.getQuestionTemplateId());
+            if (questionTemplate == null) {
+                response = ResponseFactory.error();
+                return response;
+            }
+            Diagnose diagnose;
+            if (StringUtils.isNotBlank(batchDiagnoseVO.getDiagnoseId())) {
+                diagnose = diagnoseService.getById(batchDiagnoseVO.getDiagnoseId());
+            } else {
+                diagnose = new Diagnose();
+                diagnose.setName(questionTemplate.getOutline());
+                diagnose.setUserId(user.getId());
+                boolean saved = diagnoseService.save(diagnose);
+                if (!saved) {
+                    response = ResponseFactory.error();
+                    return response;
+                }
+            }
+            for (DiagnoseDetailVO diagnoseDetailVO : batchDiagnoseVO.getDiagnoseDetails()) {
+                if (StringUtils.isBlank(diagnoseDetailVO.getDiagnoseId())) {
+                    diagnoseDetailVO.setDiagnoseId(diagnose.getId());
+                }
                 DiagnoseDetail diagnoseDetail = new DiagnoseDetail();
                 BeanUtils.copyProperties(diagnoseDetailVO, diagnoseDetail);
 

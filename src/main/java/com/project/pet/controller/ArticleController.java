@@ -34,9 +34,9 @@ public class ArticleController {
         return articleService.get(recordCmd.getId());
     }
 
-    @PostMapping("list")
-    public Response<List<Article>> list(@RequestBody RecordCmd recordCmd) {
-        return articleService.list(recordCmd.getId());
+    @PostMapping("find")
+    public Response<List<Article>> find(@RequestBody ArticleVO articleVO) {
+        return articleService.find(articleVO);
     }
 
     @PostMapping("save")
@@ -52,5 +52,25 @@ public class ArticleController {
     @PostMapping("imageUpload")
     public ImageResponse imageUpload(@RequestParam("file") MultipartFile file) {
         return imageService.uploadImage(file);
+    }
+
+    @PostMapping("addLike")
+    public Response<Boolean> addLike(@RequestBody RecordCmd recordCmd) {
+        return articleService.addLikes(recordCmd.getId());
+    }
+
+    @PostMapping("subLike")
+    public Response<Boolean> subLike(@RequestBody RecordCmd recordCmd) {
+        return articleService.subLikes(recordCmd.getId());
+    }
+
+    @PostMapping("addDislike")
+    public Response<Boolean> addDislike(@RequestBody RecordCmd recordCmd) {
+        return articleService.addDislikes(recordCmd.getId());
+    }
+
+    @PostMapping("subDislike")
+    public Response<Boolean> subDislike(@RequestBody RecordCmd recordCmd) {
+        return articleService.subDislikes(recordCmd.getId());
     }
 }

@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.project.pet.domain.*;
-import com.project.pet.domain.query.QuestionQuery;
 import com.project.pet.domain.vo.AnswerVO;
 import com.project.pet.domain.vo.QuestionInfoVO;
 import com.project.pet.domain.vo.QuestionVO;
@@ -16,8 +15,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 问题服务接口
@@ -96,7 +93,7 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
     /**
      * 保存问题信息
      *
-     * @param questionInfoVO
+     * @param questionVO
      * @return
      */
     @Transactional

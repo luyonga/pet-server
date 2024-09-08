@@ -1,12 +1,12 @@
 package com.project.pet.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.project.pet.domain.Article;
-import com.project.pet.domain.Response;
-import com.project.pet.domain.ResponseFactory;
+import com.project.pet.domain.*;
 import com.project.pet.domain.vo.ArticleVO;
 import com.project.pet.mapper.ArticleMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
@@ -23,18 +23,53 @@ import java.util.List;
 @Slf4j
 public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
 
-    public Response<List<Article>> list(String id) {
-        return null;
+    private final ImageService imageService;
+
+    public ArticleService(ImageService imageService) {
+        this.imageService = imageService;
     }
 
+    /**
+     * 查询文章列表
+     *
+     * @param articleVO
+     * @return
+     */
+    public Response<List<Article>> find(ArticleVO articleVO) {
+        Response<List<Article>> response = ResponseFactory.success(null);
+
+        try {
+            QueryWrapper<Article> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda().eq(StringUtils.isNotBlank(articleVO.getTitle()), Article::getTitle, articleVO.getTitle());
+            List<Article> articles = baseMapper.selectList(queryWrapper);
+            response.setData(articles);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error(null);
+        }
+
+        return response;
+    }
+
+    /**
+     * 获取文章并添加点击
+     *
+     * @param id
+     * @return
+     */
     public Response<Article> get(String id) {
         Response<Article> response = ResponseFactory.success();
+        Article article = null;
         try {
-            Article article = this.getById(id);
+            article = this.getById(id);
             response.setData(article);
         } catch (Exception e) {
             log.error(e.getMessage());
             response = ResponseFactory.error();
+        } finally {
+            if (article != null) {
+                this.getBaseMapper().addClickTimes(article.getId());
+            }
         }
 
         return response;
@@ -49,10 +84,20 @@ public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
     public Response<Article> saveEntity(ArticleVO articleVo) {
         Response<Article> response = ResponseFactory.success();
         try {
-            Article article = new Article();
-            BeanUtils.copyProperties(articleVo, article);
-            boolean created = this.save(article);
-            if (!created) {
+            Article article;
+            if (StringUtils.isNotBlank(articleVo.getId())) {
+                article = getById(articleVo.getId());
+            } else {
+                article = new Article();
+                BeanUtils.copyProperties(articleVo, article);
+                article.setLength(0L);
+                article.setClickTimes(0L);
+                article.setReadTimes(0L);
+                article.setLikes(0L);
+                article.setDislike(0L);
+            }
+            boolean saved = this.save(article);
+            if (!saved) {
                 response = ResponseFactory.error(null);
             }
         } catch (Exception e) {
@@ -71,7 +116,93 @@ public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
     public Response<Boolean> deleteEntity(String id) {
         Response<Boolean> response = ResponseFactory.success(Boolean.TRUE);
         try {
+            Article article = this.getById(id);
+            if (article == null) {
+                response = ResponseFactory.error(Boolean.FALSE);
+                return response;
+            }
+            if (StringUtils.isNotBlank(article.getCover())) {
+                imageService.removeImage(article.getCover());
+            }
             this.getBaseMapper().deleteById(id);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error(Boolean.FALSE);
+        }
+
+        return response;
+    }
+
+    /**
+     * 点赞
+     *
+     * @param id
+     * @return
+     */
+    public Response<Boolean> addLikes(String id) {
+        return this.updateLikes(id, 1);
+    }
+
+    /**
+     * 取消点赞
+     *
+     * @param id
+     * @return
+     */
+    public Response<Boolean> subLikes(String id) {
+        return this.updateLikes(id, -1);
+    }
+
+    /**
+     * 更新点赞数
+     *
+     * @param id
+     * @return
+     */
+    public Response<Boolean> updateLikes(String id, Integer num) {
+        Response<Boolean> response = ResponseFactory.success();
+
+        try {
+            this.getBaseMapper().updateLikes(id, num);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error(Boolean.FALSE);
+        }
+
+        return response;
+    }
+
+    /**
+     * 点踩
+     *
+     * @param id
+     * @return
+     */
+    public Response<Boolean> addDislikes(String id) {
+        return this.updateDislikes(id, 1);
+    }
+
+    /**
+     * 取消点踩
+     *
+     * @param id
+     * @return
+     */
+    public Response<Boolean> subDislikes(String id) {
+        return this.updateDislikes(id, -1);
+    }
+
+    /**
+     * 更新点踩数
+     *
+     * @param id
+     * @return
+     */
+    public Response<Boolean> updateDislikes(String id, Integer num) {
+        Response<Boolean> response = ResponseFactory.success();
+
+        try {
+            this.getBaseMapper().updateDislike(id, num);
         } catch (Exception e) {
             log.error(e.getMessage());
             response = ResponseFactory.error(Boolean.FALSE);

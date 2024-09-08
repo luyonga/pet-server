@@ -30,7 +30,7 @@ public class Article extends Model {
     private Long length;
     private Long clickTimes;
     private Long readTimes;
-    private Long like;
+    private Long likes;
     private Long dislike;
     private String qrCode;
 }
