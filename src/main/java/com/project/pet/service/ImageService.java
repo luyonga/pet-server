@@ -1,8 +1,12 @@
 package com.project.pet.service;
 
 import cn.hutool.core.io.FileTypeUtil;
+
+import com.project.pet.domain.ImageResponse;
 import com.project.pet.domain.Response;
 import com.project.pet.domain.ResponseFactory;
+import com.project.pet.domain.vo.ImageVo;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -30,19 +34,21 @@ public class ImageService {
      * @param file
      * @return
      */
-    public Response<String> uploadImage(MultipartFile file) {
-        Response<String> response = ResponseFactory.success();
+    public ImageResponse uploadImage(MultipartFile file) {
+        ImageResponse response = new ImageResponse();
+        response.setErrno(0);
         try {
+            ImageVo imageVo = new ImageVo();
             String filePath = null;
             String fileName = UUID.randomUUID() + "." + FileTypeUtil.getType(file.getInputStream());
             filePath = this.uploadPath + fileName;
             file.transferTo(new File(filePath));
-            response.setData(filePath);
+            imageVo.setUrl(filePath);
+            response.setData(imageVo);
         } catch (Exception e) {
             log.error(e.getMessage());
-            response = ResponseFactory.error();
+            response.setErrno(-1);
         }
-
         return response;
     }
 

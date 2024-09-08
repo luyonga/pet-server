@@ -1,12 +1,17 @@
 package com.project.pet.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.project.pet.domain.*;
+import com.project.pet.domain.query.QuestionQuery;
 import com.project.pet.domain.vo.AnswerVO;
 import com.project.pet.domain.vo.QuestionInfoVO;
 import com.project.pet.domain.vo.QuestionVO;
 import com.project.pet.mapper.QuestionMapper;
 import lombok.extern.slf4j.Slf4j;
+
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -30,8 +35,17 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
     @Autowired
     private DiagnoseDetailService diagnoseDetailService;
 
-    public Response<List<Question>> find(Question question) {
-        return null;
+    public Response<Page<Question>> list(QuestionVO questionVO) {
+        Response<Page<Question>> response = ResponseFactory.success();
+        QueryWrapper<Question> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda()
+                .like(StringUtils.isNotBlank(questionVO.getTitle()), Question::getTitle, questionVO.getTitle())
+                .eq(StringUtils.isNotBlank(questionVO.getType()), Question::getType, questionVO.getType())
+                .like(StringUtils.isNotBlank(questionVO.getDescription()), Question::getDescription, questionVO.getDescription());
+        Page<Question> page = new Page<>(questionVO.getPageIndex(), questionVO.getPageSize(), false);
+        this.getBaseMapper().selectPage(page, queryWrapper);
+        response.setData(page);
+        return response;
     }
 
     /**

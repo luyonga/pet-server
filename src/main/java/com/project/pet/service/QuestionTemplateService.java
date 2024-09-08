@@ -74,7 +74,7 @@ public class QuestionTemplateService extends ServiceImpl<QuestionTemplateMapper,
         try {
             QuestionTemplate questionTemplate = new QuestionTemplate();
             BeanUtils.copyProperties(questionTemplateVO, questionTemplate);
-            boolean created = this.saveOrUpdate(questionTemplate);
+            boolean created = this.save(questionTemplate);
             if (!created) {
                 response = ResponseFactory.error(null);
             }

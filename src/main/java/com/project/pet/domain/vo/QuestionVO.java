@@ -15,7 +15,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper=false)
-public class QuestionVO {
+public class QuestionVO extends PageQry {
     private String id;
     @NotBlank(message = "问题标题不能为空")
     private String title;

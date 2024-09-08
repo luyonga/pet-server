@@ -2,6 +2,7 @@ package com.project.pet.controller;
 
 import com.project.pet.base.domain.RecordCmd;
 import com.project.pet.domain.Article;
+import com.project.pet.domain.ImageResponse;
 import com.project.pet.domain.Response;
 import com.project.pet.domain.vo.ArticleVO;
 import com.project.pet.service.ArticleService;
@@ -49,7 +50,7 @@ public class ArticleController {
     }
 
     @PostMapping("imageUpload")
-    public Response<String> imageUpload(@RequestParam("file") MultipartFile file) {
+    public ImageResponse imageUpload(@RequestParam("file") MultipartFile file) {
         return imageService.uploadImage(file);
     }
 }
