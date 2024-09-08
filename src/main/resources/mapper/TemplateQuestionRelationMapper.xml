@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.pet.mapper.TemplateQuestionRelationMapper">
+
+
+    <select id="queryTemplateQuestionRelation" resultType="com.project.pet.domain.TemplateQuestionRelation">
+        select * from template_question_relation where templateId=#{templateId}
+    </select>
+
+
+</mapper>

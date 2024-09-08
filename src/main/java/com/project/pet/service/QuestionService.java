@@ -89,7 +89,7 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
     public Response<Question> saveInfo(QuestionVO questionVO) {
         Response<Question> response = ResponseFactory.success();
         try {
-            // delete
+            // delete answers
             String questionId = questionVO.getId();
             this.deleteEntity(questionId);
             answerService.deleteByQuestionId(questionId);

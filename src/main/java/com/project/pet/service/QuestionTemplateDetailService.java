@@ -3,12 +3,15 @@ package com.project.pet.service;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.project.pet.domain.*;
+import com.project.pet.domain.vo.AnswerVO;
 import com.project.pet.domain.vo.QuestionInfoVO;
 import com.project.pet.domain.vo.QuestionTemplateDetailGroupVO;
 import com.project.pet.domain.vo.QuestionTemplateDetailVO;
 import com.project.pet.domain.vo.QuestionTemplateVO;
 import com.project.pet.domain.vo.QuestionVO;
 import com.project.pet.mapper.QuestionTemplateDetailMapper;
+import com.project.pet.mapper.TemplateQuestionRelationMapper;
+
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
@@ -18,6 +21,10 @@ import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 /**
  * 问题模板明细服务接口
@@ -34,6 +41,10 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
     private QuestionService questionService;
     @Autowired
     private DiagnoseService diagnoseService;
+    @Autowired
+    private AnswerService answerService;
+    @Autowired
+    private TemplateQuestionRelationMapper templateQuestionRelationMapper;
 
     /**
      * id查询
@@ -108,6 +119,69 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
         return response;
     }
 
+    public Response<List<QuestionTemplateDetailVO>> getTemplateInfo(String questionTemplateId) {
+        Response<List<QuestionTemplateDetailVO>> response = ResponseFactory.error();
+
+        List<QuestionTemplateDetailVO> result = new ArrayList<>();
+        QueryWrapper<QuestionTemplateDetail> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda()
+                    .eq(QuestionTemplateDetail::getQuestionTemplateId, questionTemplateId)
+                    .orderByAsc(QuestionTemplateDetail::getGroupIndex)
+                    .orderByAsc(QuestionTemplateDetail::getIndex);
+        List<QuestionTemplateDetail> questionTemplateDetails = this.list(queryWrapper);
+
+        if (CollectionUtils.isEmpty(questionTemplateDetails)) {
+            response.setData(result);
+            return response;
+        }
+
+        List<TemplateQuestionRelation> relations = templateQuestionRelationMapper.queryTemplateQuestionRelation(questionTemplateId);
+
+        Map<String, List<TemplateQuestionRelation>> templateDetailQuestionMap
+                = relations.stream().collect(Collectors.groupingBy(TemplateQuestionRelation::getTemplateDetailId));
+
+        List<String> questionIds = relations.stream().map(TemplateQuestionRelation::getQuestionId).collect(Collectors.toList());
+
+        List<Question> questions = questionService.listByIds(questionIds);
+        Map<String, Question> questionMap = questions.stream().collect(Collectors.toMap(Question::getId, Function.identity()));
+
+        QueryWrapper<Answer> queryAnswerWrapper = new QueryWrapper<>();
+        queryAnswerWrapper.in("questionId", questionIds);
+        List<Answer> answers = answerService.list(queryAnswerWrapper);
+        Map<String, List<Answer>> questionAnswerMap = answers.stream().collect(Collectors.groupingBy(Answer::getQuestionId));
+
+        if (CollectionUtils.isEmpty(questionTemplateDetails)) {
+            return response;
+        }
+
+        for (QuestionTemplateDetail questionTemplateDetail : questionTemplateDetails) {
+            QuestionTemplateDetailVO questionTemplateDetailVO = new QuestionTemplateDetailVO();
+            BeanUtils.copyProperties(questionTemplateDetail, questionTemplateDetailVO);
+            List<TemplateQuestionRelation> templateQuestionRelations = templateDetailQuestionMap.get(questionTemplateDetail.getId());
+            if (CollectionUtils.isEmpty(templateQuestionRelations)) continue;
+            List<QuestionVO> questionVos = new ArrayList<>();
+            templateQuestionRelations.forEach(relation -> {
+                QuestionVO questionVO = new QuestionVO();
+                Question question = questionMap.get(relation.getQuestionId());
+                BeanUtils.copyProperties(question, questionVO);
+                List<Answer> questionAnswers = questionAnswerMap.get(question.getId());
+                List<AnswerVO> answerVOs = new ArrayList<>();
+                questionAnswers.forEach(ans -> {
+                    AnswerVO answerVO = new AnswerVO();
+                    BeanUtils.copyProperties(ans, answerVO);
+                    answerVOs.add(answerVO);
+                });
+                questionVO.setAnswers(answerVOs);
+                questionVos.add(questionVO);
+            });
+            questionTemplateDetailVO.setQuestions(questionVos);
+            
+            result.add(questionTemplateDetailVO);
+        }
+        response.setData(result);
+        return response;
+    }
+
     /**
      * 创建
      *
@@ -117,6 +191,15 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
     public Response<QuestionTemplateDetail> saveEntity(QuestionTemplateDetailVO questionTemplateDetailVO) {
         Response<QuestionTemplateDetail> response = ResponseFactory.success();
         try {
+
+            QuestionTemplateDetail questionTemplateDetail = new QuestionTemplateDetail();
+            BeanUtils.copyProperties(questionTemplateDetailVO, questionTemplateDetail);
+            questionTemplateDetail.setGroupIndex(this.getNextGroupIndex(questionTemplateDetail.getQuestionTemplateId()));
+            boolean created = this.save(questionTemplateDetail);
+            if (!created) {
+                response = ResponseFactory.error(null);
+            }
+
             List<QuestionVO> questions = questionTemplateDetailVO.getQuestions();
             for (QuestionVO question : questions) {
                 // 如果不是已选问题，额外保存此问题
@@ -124,15 +207,14 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
                 if (questionResponse.isError()) {
                     return ResponseFactory.error(null, "问题保存失败");
                 }
+                //
                 String questionId = questionResponse.getData().getId();
-                QuestionTemplateDetail questionTemplateDetail = new QuestionTemplateDetail();
-                BeanUtils.copyProperties(questionTemplateDetailVO, questionTemplateDetail);
-                questionTemplateDetail.setGroupIndex(this.getNextGroupIndex(questionTemplateDetail.getQuestionTemplateId()));
-                questionTemplateDetail.setQuestionId(questionId);
-                boolean created = this.save(questionTemplateDetail);
-                if (!created) {
-                    response = ResponseFactory.error(null);
-                }
+                //
+                TemplateQuestionRelation relation = new TemplateQuestionRelation();
+                relation.setTemplateId(questionTemplateDetailVO.getQuestionTemplateId());
+                relation.setTemplateDetailId(questionTemplateDetail.getId());
+                relation.setQuestionId(questionId);
+                templateQuestionRelationMapper.insert(relation);
                 response = ResponseFactory.success(questionTemplateDetail);
             }
         } catch (Exception e) {
@@ -153,7 +235,9 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
         List<String> savedIds = new ArrayList<>();
         try {
             //
-            this.deleteEntity(templateId);
+            QueryWrapper<QuestionTemplateDetail> queryWrapper = new QueryWrapper<>();
+            queryWrapper.lambda().eq(QuestionTemplateDetail::getQuestionTemplateId, templateId);
+            baseMapper.delete(queryWrapper);
             //
             for (QuestionTemplateDetailVO questionTemplateDetailVO : questionTemplateDetailVOList) {
                 Response<QuestionTemplateDetail> singleResponse = this.saveEntity(questionTemplateDetailVO);

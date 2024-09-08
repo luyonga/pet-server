@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigInteger;
 import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 /**
  * 问题模板明细
@@ -40,6 +43,12 @@ public class QuestionTemplateDetailController {
     public Response<QuestionTemplateDetailGroupVO> getGroup(@RequestBody @Validated QuestionTemplateDetailGroupVO questionTemplateDetailGroupVO) {
         return questionTemplateDetailService.getGroupInfo(questionTemplateDetailGroupVO);
     }
+
+    @GetMapping("templateInfo/{templateId}")
+    public Response<List<QuestionTemplateDetailVO>> getTemplateInfo(@PathVariable String templateId) {
+        return questionTemplateDetailService.getTemplateInfo(templateId);
+    }
+    
 
     @PostMapping("save")
     public Response<QuestionTemplateDetail> save(@RequestBody @Validated QuestionTemplateDetailVO questionTemplateDetailVO) {
