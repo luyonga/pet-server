@@ -9,4 +9,5 @@ public class ImageResponse {
     private int errno;
     private String message;
     private ImageVo data;
+    private String url;
 }

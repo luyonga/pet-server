@@ -44,6 +44,7 @@ public class ImageService {
             filePath = this.uploadPath + fileName;
             file.transferTo(new File(filePath));
             imageVo.setUrl(filePath);
+            response.setUrl(filePath);
             response.setData(imageVo);
         } catch (Exception e) {
             log.error(e.getMessage());
