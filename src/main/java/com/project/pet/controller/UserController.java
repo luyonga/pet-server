@@ -40,7 +40,7 @@ public class UserController {
         User user = userService.getUserByUsername(recordCmd.getUsername());
         UserVO userVO = new UserVO();
         userVO.setUsername(user.getUsername());
-        return new Response<UserVO>(userVO);
+        return ResponseFactory.success(userVO);
     }
     
 
