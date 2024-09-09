@@ -12,6 +12,7 @@ import lombok.Data;
 @Data
 public class Diagnose {
     private String id;
+    private String name;
     private String questionTemplateId;
     private String userId;
 }

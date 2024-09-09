@@ -15,7 +15,7 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper=false)
 public class ArticleVO extends PageQry {
 
-    private int id;
+    private String id;
 
     @NotBlank(message = "文章标题不能为空")
     private String title;

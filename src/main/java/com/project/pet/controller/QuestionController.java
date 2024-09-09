@@ -3,11 +3,7 @@ package com.project.pet.controller;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.project.pet.base.domain.RecordCmd;
 import com.project.pet.domain.Question;
-import com.project.pet.domain.QuestionTemplate;
 import com.project.pet.domain.Response;
-import com.project.pet.domain.query.QuestionQuery;
-import com.project.pet.domain.vo.QuestionInfoVO;
-import com.project.pet.domain.vo.QuestionTemplateVO;
 import com.project.pet.domain.vo.QuestionVO;
 import com.project.pet.service.QuestionService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,8 +41,8 @@ public class QuestionController {
     }
 
     @PostMapping("saveInfo")
-    public Response<Question> saveInfo(@RequestBody @Validated QuestionInfoVO questionInfoVO) {
-        return questionService.saveInfo(questionInfoVO);
+    public Response<Question> saveInfo(@RequestBody @Validated QuestionVO questionVO) {
+        return questionService.saveInfo(questionVO);
     }
 
     @PostMapping("delete")

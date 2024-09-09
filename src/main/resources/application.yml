@@ -34,4 +34,4 @@ socketio:
     port: 3000
 
 upload:
-    path: E:/pet-server/
+    path: C:/pet/images/
