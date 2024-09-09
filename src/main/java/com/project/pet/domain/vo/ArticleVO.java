@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper=false)
-public class ArticleVO {
+public class ArticleVO extends PageQry {
 
     private int id;
 

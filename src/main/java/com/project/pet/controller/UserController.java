@@ -35,6 +35,12 @@ public class UserController {
         return ResponseFactory.success(userService.getById(recordCmd.getId()));
     }
 
+    @PostMapping("userInfo")
+    public User userInfo(@RequestBody String username) {
+        return userService.getUserByUsername(username);
+    }
+    
+
     @PostMapping("list")
     public Response<List<User>> list(@RequestBody UserVO userVO) {
         return userService.list(userVO);

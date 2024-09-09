@@ -1,5 +1,6 @@
 package com.project.pet.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.project.pet.base.domain.RecordCmd;
 import com.project.pet.domain.Article;
 import com.project.pet.domain.ImageResponse;
@@ -35,8 +36,8 @@ public class ArticleController {
     }
 
     @PostMapping("list")
-    public Response<List<Article>> list(@RequestBody RecordCmd recordCmd) {
-        return articleService.list(recordCmd.getId());
+    public Response<Page<Article>> list(@RequestBody ArticleVO articleVO) {
+        return articleService.list(articleVO);
     }
 
     @PostMapping("save")
