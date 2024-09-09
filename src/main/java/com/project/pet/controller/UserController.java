@@ -36,8 +36,11 @@ public class UserController {
     }
 
     @PostMapping("userInfo")
-    public User userInfo(@RequestBody RecordCmd recordCmd) {
-        return userService.getUserByUsername(recordCmd.getUsername());
+    public UserVO userInfo(@RequestBody RecordCmd recordCmd) {
+        User user = userService.getUserByUsername(recordCmd.getUsername());
+        UserVO userVO = new UserVO();
+        userVO.setUsername(user.getUsername());
+        return userVO;
     }
     
 
