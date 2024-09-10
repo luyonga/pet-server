@@ -50,7 +50,8 @@ public class SecurityConfig {
         http
                 .authorizeRequests((auth) -> {
                     auth.antMatchers("/login").permitAll();
-                    auth.anyRequest().authenticated();
+                    auth.antMatchers("/**").permitAll();
+                    // auth.anyRequest().authenticated();
 //                    auth.requestMatchers("/**").permitAll();
 //                    auth.anyRequest().hasAnyAuthority("page:index");
 //                    anyRequest().authenticated();
