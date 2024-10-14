@@ -39,6 +39,7 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
                 .like(StringUtils.isNotBlank(questionVO.getTitle()), Question::getTitle, questionVO.getTitle())
                 .eq(StringUtils.isNotBlank(questionVO.getType()), Question::getType, questionVO.getType())
                 .like(StringUtils.isNotBlank(questionVO.getDescription()), Question::getDescription, questionVO.getDescription());
+        queryWrapper.orderByDesc("create_time");
         Page<Question> page = new Page<>(questionVO.getPageIndex(), questionVO.getPageSize(), false);
         this.getBaseMapper().selectPage(page, queryWrapper);
         response.setData(page);
