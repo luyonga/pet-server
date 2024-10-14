@@ -105,7 +105,7 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
         try {
             // delete answers
             String questionId = questionVO.getId();
-            this.deleteEntity(questionId);
+            this.deleteEntity(List.of(questionId));
             answerService.deleteByQuestionId(questionId);
             //
             
