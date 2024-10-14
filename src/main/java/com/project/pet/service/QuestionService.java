@@ -10,6 +10,8 @@ import com.project.pet.domain.vo.QuestionVO;
 import com.project.pet.mapper.QuestionMapper;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
+
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -142,7 +144,7 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
         try {
             Question question = new Question();
             BeanUtils.copyProperties(questionVO, question);
-            boolean created = this.save(question);
+            boolean created = this.saveOrUpdate(question);
             if (!created) {
                 response = ResponseFactory.error(null);
             }
@@ -159,15 +161,14 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
      * @param id
      * @return
      */
-    public Response<Boolean> deleteEntity(String id) {
+    public Response<Boolean> deleteEntity(List<String> ids) {
         Response<Boolean> response = ResponseFactory.success(Boolean.TRUE);
         try {
-            this.getBaseMapper().deleteById(id);
+            this.getBaseMapper().deleteByIds(ids);
         } catch (Exception e) {
             log.error(e.getMessage());
             response = ResponseFactory.error(Boolean.FALSE);
         }
-
         return response;
     }
 }

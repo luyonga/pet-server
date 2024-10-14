@@ -6,6 +6,9 @@ import com.project.pet.domain.Question;
 import com.project.pet.domain.Response;
 import com.project.pet.domain.vo.QuestionVO;
 import com.project.pet.service.QuestionService;
+
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -46,7 +49,7 @@ public class QuestionController {
     }
 
     @PostMapping("delete")
-    public Response<Boolean> delete(@RequestBody RecordCmd recordCmd) {
-        return questionService.deleteEntity(recordCmd.getId());
+    public Response<Boolean> delete(@RequestBody List<String> ids) {
+        return questionService.deleteEntity(ids);
     }
 }
