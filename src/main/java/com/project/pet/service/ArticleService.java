@@ -12,6 +12,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 问题服务
@@ -91,6 +92,9 @@ public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
             Article article;
             if (StringUtils.isNotBlank(articleVo.getId())) {
                 article = getById(articleVo.getId());
+                if (Objects.nonNull(article)) {
+                    BeanUtils.copyProperties(articleVo, article);
+                }
             } else {
                 article = new Article();
                 BeanUtils.copyProperties(articleVo, article);
@@ -100,7 +104,7 @@ public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
                 article.setLikes(0L);
                 article.setDislike(0L);
             }
-            boolean saved = this.save(article);
+            boolean saved = this.saveOrUpdate(article);
             if (!saved) {
                 response = ResponseFactory.error(null);
             }
