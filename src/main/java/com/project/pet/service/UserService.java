@@ -1,10 +1,13 @@
 package com.project.pet.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.project.pet.auth.config.JwtUtil;
 import com.project.pet.auth.domain.LoginDto;
 import com.project.pet.auth.domain.PetUserDetail;
+import com.project.pet.base.redis.lock.VLock;
+import com.project.pet.base.redis.service.RedissonLockService;
 import com.project.pet.domain.Response;
 import com.project.pet.domain.ResponseFactory;
 import com.project.pet.domain.User;
@@ -40,6 +43,10 @@ public class UserService extends ServiceImpl<UserMapper, User> {
     private PasswordEncoder passwordEncoder;
     @Autowired
     private JwtUtil jwtUtil;
+    @Autowired
+    private RedissonLockService redissonLockService;
+    @Autowired
+    private MailCaptchaServiceImpl mailCaptchaService;
 
     public User getUserByUsername(String username) {
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
@@ -47,8 +54,30 @@ public class UserService extends ServiceImpl<UserMapper, User> {
         return getOne(queryWrapper);
     }
 
+    public User getUserByEmail(String email) {
+        QueryWrapper<User> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(User::getEmail, email);
+        return getOne(queryWrapper);
+    }
+
     /**
-     * 登录方法
+     * 通用登录
+     *
+     * @param loginDto
+     * @return
+     */
+    public Response<String> login(LoginDto loginDto) {
+        if (StringUtils.isNotBlank(loginDto.getEmail())) {
+            return this.loginWithCaptcha(loginDto.getEmail(), loginDto.getCaptcha());
+        } else if (StringUtils.isNotBlank(loginDto.getUsername())) {
+            return this.login(loginDto.getUsername(), loginDto.getPassword());
+        } else {
+            return ResponseFactory.error();
+        }
+    }
+
+    /**
+     * 用户名密码登录方法
      *
      * @param username
      * @param password
@@ -79,6 +108,37 @@ public class UserService extends ServiceImpl<UserMapper, User> {
     }
 
     /**
+     * 验证码登录方法
+     *
+     * @param email
+     * @param captcha
+     * @return
+     */
+    public Response<String> loginWithCaptcha(String email, String captcha) {
+        Response<String> response = ResponseFactory.error();
+        VLock lock = redissonLockService.tryLock(email);
+        if (lock == null) {
+            return response;
+        }
+        try (lock) {
+            if (!mailCaptchaService.validateCaptcha(email, captcha)) {
+                return response;
+            }
+            User user = this.getUserByEmail(email);
+            if (user == null) {
+                return response;
+            }
+            String token = jwtUtil.generateToken(email);
+            response = ResponseFactory.success(token);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error();
+        }
+
+        return response;
+    }
+
+    /**
      * 注册用户
      *
      * @param loginDto
@@ -87,6 +147,10 @@ public class UserService extends ServiceImpl<UserMapper, User> {
     public Response<String> register(LoginDto loginDto) {
         Response<String> response = ResponseFactory.success();
         try {
+            if (StringUtils.isBlank(loginDto.getEmail())) {
+                response = ResponseFactory.error(null, "邮箱不能为空");
+                return response;
+            }
             User user = new User();
             user.setId(UUID.randomUUID().toString());
             user.setUsername(loginDto.getUsername());
@@ -94,6 +158,42 @@ public class UserService extends ServiceImpl<UserMapper, User> {
             boolean created = save(user);
             if (created) {
                 response = ResponseFactory.success();
+            }
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            response = ResponseFactory.error();
+        }
+
+        return response;
+    }
+
+    /**
+     * 修改密码
+     *
+     * @param loginDto
+     * @return
+     */
+    public Response<String> changePassword(LoginDto loginDto) {
+        Response<String> response = ResponseFactory.success();
+        try {
+            User user = this.getUserByEmail(loginDto.getEmail());
+            if (user == null) {
+                response = ResponseFactory.error(null,"邮箱未注册用户");
+                return response;
+            }
+            if (!mailCaptchaService.validateCaptcha(loginDto.getEmail(), loginDto.getCaptcha())) {
+                response = ResponseFactory.error(null, "验证码不正确");
+                return response;
+            }
+            user.setPassword(passwordEncoder.encode(loginDto.getPassword()));
+            UpdateWrapper<User> updateWrapper = new UpdateWrapper<>();
+            updateWrapper.lambda()
+                    .set(User::getPassword, user.getPassword())
+                    .eq(User::getId, user.getId());
+            boolean updated = this.update(updateWrapper);
+            if (!updated) {
+                response = ResponseFactory.error(null, "修改密码失败");
+                return response;
             }
         } catch (Exception e) {
             log.error(e.getMessage());

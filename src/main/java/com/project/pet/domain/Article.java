@@ -1,6 +1,5 @@
 package com.project.pet.domain;
 
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -23,6 +22,7 @@ public class Article extends Model {
     private String code;
     private String name;
     private String title;
+    private String category;
     private String cover;
     private String content;
     private String author;

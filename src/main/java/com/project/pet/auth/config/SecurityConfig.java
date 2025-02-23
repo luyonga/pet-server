@@ -50,6 +50,8 @@ public class SecurityConfig {
         http
                 .authorizeRequests((auth) -> {
                     auth.antMatchers("/login").permitAll();
+                    auth.antMatchers("/changePassword").permitAll();
+                    auth.antMatchers("/sendCaptcha").permitAll();
                     auth.antMatchers("/**").permitAll();
                     // auth.anyRequest().authenticated();
 //                    auth.requestMatchers("/**").permitAll();

@@ -1,18 +1,13 @@
 package com.project.pet.controller;
 
 import com.project.pet.base.domain.RecordCmd;
-import com.project.pet.domain.Article;
 import com.project.pet.domain.Response;
 import com.project.pet.domain.ResponseFactory;
 import com.project.pet.domain.User;
-import com.project.pet.domain.vo.ArticleVO;
 import com.project.pet.domain.vo.UserVO;
 import com.project.pet.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -42,7 +37,6 @@ public class UserController {
         userVO.setUsername(user.getUsername());
         return ResponseFactory.success(userVO);
     }
-    
 
     @PostMapping("list")
     public Response<List<User>> list(@RequestBody UserVO userVO) {

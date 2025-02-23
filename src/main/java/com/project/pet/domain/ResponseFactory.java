@@ -36,6 +36,7 @@ public class ResponseFactory {
     public static <T> Response<T> error(T data) {
         Response<T> response = new Response<T>();
         response.setCode(Response.ERROR_CODE);
+        response.setData(data);
         return response;
     }
 

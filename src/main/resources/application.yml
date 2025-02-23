@@ -12,6 +12,36 @@ spring:
             minimum-idle: 1
             maximum-pool-size: 5
             idle-timeout: 10000
+    mail:
+        host: smtp.qiye.aliyun.com
+        port: 465
+        protocol: smtps
+        username: bone@pmtalk.club
+        password: Pmtalk1234
+        properties.mail.smtp.auth: true
+        properties.mail.smtp.starttls.enable: true
+
+    redis:
+        host: 150.158.14.66
+        port: 6379
+#        password:
+        database: 0
+        connect-timeout: 10s
+        # 读超时
+        timeout: 10000
+        # Lettuce 客户端的配置
+        lettuce:
+            # 连接池配置
+            pool:
+                # 最小空闲连接
+                min-idle: 8
+                # 最大空闲连接
+                max-idle: 16
+                # 最大活跃连接
+                max-active: 64
+                # 从连接池获取连接 最大超时时间，小于等于0则表示不会超时
+                max-wait: 30000
+            shutdown-timeout: 1000
 
 mybatis-plus:
     configuration:
