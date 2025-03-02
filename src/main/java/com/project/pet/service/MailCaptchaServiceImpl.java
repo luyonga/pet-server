@@ -62,7 +62,7 @@ public class MailCaptchaServiceImpl {
         try (lock) {
             String captcha = RandomStringUtils.randomNumeric(6);
             redisService.setWithExpire(CAPTCHA_KEY + email, captcha, 60);
-            send = emailUtil.sendSimpleMail("验证码", captcha, Collections.singletonList(email));
+            send = emailUtil.sendSimpleMail("华文唯智", "【华文唯智】尊敬的用户，您的邮箱验证码为: " + captcha + "（有效期1分钟），请勿泄露给他人，如本人操作请忽略。", Collections.singletonList(email));
         } catch (Exception e) {
             log.error(e.getMessage());
             send = false;
