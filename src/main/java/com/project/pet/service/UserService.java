@@ -151,9 +151,20 @@ public class UserService extends ServiceImpl<UserMapper, User> {
                 response = ResponseFactory.error(null, "邮箱不能为空");
                 return response;
             }
+            if (!mailCaptchaService.validateCaptcha(loginDto.getEmail(), loginDto.getCaptcha())) {
+                response = ResponseFactory.error(null, "验证码不正确");
+                return response;
+            }
+            QueryWrapper<User> existWrapper = new QueryWrapper<>();
+            existWrapper.lambda().eq(User::getEmail, loginDto.getEmail());
+            if (this.exists(existWrapper)) {
+                response = ResponseFactory.error(null, "邮箱已存在");
+                return response;
+            }
             User user = new User();
             user.setId(UUID.randomUUID().toString());
-            user.setUsername(loginDto.getUsername());
+            user.setUsername(loginDto.getEmail());
+            user.setEmail(loginDto.getEmail());
             user.setPassword(passwordEncoder.encode(loginDto.getPassword()));
             boolean created = save(user);
             if (created) {

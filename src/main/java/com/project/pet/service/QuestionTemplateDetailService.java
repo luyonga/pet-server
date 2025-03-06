@@ -238,6 +238,9 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
             QueryWrapper<QuestionTemplateDetail> queryWrapper = new QueryWrapper<>();
             queryWrapper.lambda().eq(QuestionTemplateDetail::getQuestionTemplateId, templateId);
             baseMapper.delete(queryWrapper);
+            QueryWrapper<TemplateQuestionRelation> deleteRelationWrapper = new QueryWrapper<>();
+            deleteRelationWrapper.lambda().eq(TemplateQuestionRelation::getTemplateId, templateId);
+            templateQuestionRelationMapper.delete(deleteRelationWrapper);
             //
             for (QuestionTemplateDetailVO questionTemplateDetailVO : questionTemplateDetailVOList) {
                 Response<QuestionTemplateDetail> singleResponse = this.saveEntity(questionTemplateDetailVO);
