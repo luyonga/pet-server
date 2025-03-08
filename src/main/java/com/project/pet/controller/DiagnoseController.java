@@ -6,6 +6,7 @@ import com.project.pet.domain.Response;
 import com.project.pet.domain.vo.BatchDiagnoseVO;
 import com.project.pet.domain.vo.DiagnoseDetailVO;
 import com.project.pet.domain.vo.DiagnoseVO;
+import com.project.pet.domain.vo.QuestionTemplateDetailVO;
 import com.project.pet.service.DiagnoseDetailService;
 import com.project.pet.service.DiagnoseService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,5 +52,10 @@ public class DiagnoseController {
     @PostMapping("find")
     public Response<List<Diagnose>> find(@RequestBody DiagnoseVO diagnoseVO) {
         return diagnoseService.find(diagnoseVO);
+    }
+
+    @PostMapping("doDiagnose")
+    public Response<Diagnose> doDiagnose(@RequestBody DiagnoseVO diagnoseVO) {
+        return diagnoseService.doDiagnose(diagnoseVO);
     }
 }

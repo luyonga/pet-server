@@ -23,5 +23,6 @@ public class QuestionVO extends PageQry {
     private String description;
     @NotBlank(message = "问题类型不能为空")
     private String type;
+    private String checkedAnswer;
     private List<AnswerVO> answers;
 }

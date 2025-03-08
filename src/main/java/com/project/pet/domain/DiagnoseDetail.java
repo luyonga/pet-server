@@ -14,6 +14,7 @@ public class DiagnoseDetail {
     private String id;
     private String diagnoseId;
     private String questionTemplateDetailId;
+    private String questionId;
     private String answerId;
     private String answerDescription;
 }

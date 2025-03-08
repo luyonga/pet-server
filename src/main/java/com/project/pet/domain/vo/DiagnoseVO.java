@@ -4,6 +4,8 @@ import javax.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.util.List;
+
 /**
  * 诊断服务
  *
@@ -19,4 +21,5 @@ public class DiagnoseVO {
     private String questionTemplateId;
     private String name;
     private String userId;
+    private List<QuestionTemplateDetailVO> questionTemplateDetails;
 }
