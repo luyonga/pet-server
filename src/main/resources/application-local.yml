@@ -35,3 +35,8 @@ socketio:
 
 upload:
     path: C:/pet/images/
+
+dify:
+    base-url: http://117.173.158.38/v1
+    api-key: dataset-N2P3jm30hflrs7cLKv55zJk8
+    knowledge-base-id: ce9a243e-ef8d-4b21-87f0-406a8e829c7a
