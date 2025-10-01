@@ -11,13 +11,19 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
+/**
+ * dify知识库接口
+ */
 @RestController
 @RequestMapping("/dify/datasets")
 @RequiredArgsConstructor
 public class DifyDocumentController {
-    
+
     private final DifyService difyService;
 
+    /**
+     * 从文件创建文档
+     */
     @PostMapping("/document/create-by-file")
     public ResponseEntity<?> uploadDocument(
             @RequestParam("file") MultipartFile file,
@@ -37,7 +43,10 @@ public class DifyDocumentController {
         }
         return difyService.uploadDocument(file, data);
     }
-    
+
+    /**
+     * 获取知识库的文档列表
+     */
     @GetMapping("/documents")
     public ResponseEntity<?> listDocuments(
             @RequestParam(value = "page", required = false, defaultValue = "1") Integer page,
@@ -45,12 +54,18 @@ public class DifyDocumentController {
             @RequestParam(value = "keyword", required = false) String keyword) {
         return difyService.listDocuments(page, limit, keyword);
     }
-    
+
+    /**
+     * 获取文档详情
+     */
     @GetMapping("/documents/{document_id}")
     public ResponseEntity<?> getDocumentDetails(@PathVariable("document_id") String documentId) {
         return difyService.getDocumentDetails(documentId);
     }
-    
+
+    /**
+     * 删除文档
+     */
     @DeleteMapping("/documents/{document_id}")
     public ResponseEntity<?> deleteDocument(@PathVariable("document_id") String documentId) {
         return difyService.deleteDocument(documentId);
