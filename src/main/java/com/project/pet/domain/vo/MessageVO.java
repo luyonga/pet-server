@@ -1,14 +1,12 @@
 package com.project.pet.domain.vo;
 
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.time.LocalDateTime;
 
-/**
- * @Author 邹强
- * @Date 2024/7/14
- * @Version 1.0.0
- */
+
+@EqualsAndHashCode(callSuper = true)
 @Data
 public class MessageVO extends PageQry {
     private int id;

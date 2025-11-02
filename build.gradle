@@ -46,6 +46,7 @@ dependencies {
 	implementation 'org.apache.commons:commons-pool2'
 	implementation 'mysql:mysql-connector-java'
 	implementation 'cn.hutool:hutool-all:5.8.32'
+	implementation "com.github.binarywang:weixin-java-miniapp:4.7.0"
 
 	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'

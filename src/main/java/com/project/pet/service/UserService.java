@@ -2,6 +2,7 @@ package com.project.pet.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
+import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.project.pet.auth.config.JwtUtil;
 import com.project.pet.auth.domain.LoginDto;
@@ -47,6 +48,19 @@ public class UserService extends ServiceImpl<UserMapper, User> {
     private RedissonLockService redissonLockService;
     @Autowired
     private MailCaptchaServiceImpl mailCaptchaService;
+
+    public User getOrCreateUserByOpenid(String openid) {
+        User user = new LambdaQueryChainWrapper<>(this.getBaseMapper())
+                .eq(User::getOpenId, openid)
+                .one();
+        if(user == null){
+            user = new User()
+                    .setId(UUID.randomUUID().toString())
+                    .setOpenId(openid);
+            save(user);
+        }
+        return user;
+    }
 
     public User getUserByUsername(String username) {
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();

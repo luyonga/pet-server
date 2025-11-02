@@ -29,4 +29,6 @@ public class User extends Model {
     private String status;
     private LocalDateTime loginTime;
 
+    private String openId;
+
 }
