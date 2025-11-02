@@ -4,15 +4,16 @@ import me.chanjar.weixin.common.redis.WxRedisOps;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Component;
 
+import java.io.Serializable;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Lock;
 
 @Component
 public class RedisTemplateWxRedisOps implements WxRedisOps {
     
-    private final RedisTemplate<String, Object> redisTemplate;
+    private final RedisTemplate<String, Serializable> redisTemplate;
     
-    public RedisTemplateWxRedisOps(RedisTemplate<String, Object> redisTemplate) {
+    public RedisTemplateWxRedisOps(RedisTemplate<String, Serializable> redisTemplate) {
         this.redisTemplate = redisTemplate;
     }
     
