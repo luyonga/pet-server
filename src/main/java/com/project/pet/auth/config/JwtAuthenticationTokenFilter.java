@@ -177,20 +177,4 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
         }
     }
 
-    /**
-     * 排除不需要认证的路径
-     */
-    @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
-
-        // 公开路径不需要过滤
-        return path.contains("/api/auth/login") || // 登录接口
-                path.contains("/api/wx/auth/login") || // 小程序登录接口
-                path.contains("/swagger") || // Swagger文档
-                path.contains("/v3/api-docs") || // OpenAPI文档
-                path.contains("/webjars/") || // 静态资源
-                path.contains("/doc.html") || // Knife4j文档
-                path.matches(".*\\.(js|css|png|jpg|ico)$"); // 静态文件
-    }
 }
