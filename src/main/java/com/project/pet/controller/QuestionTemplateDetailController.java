@@ -3,6 +3,7 @@ package com.project.pet.controller;
 import com.project.pet.base.domain.RecordCmd;
 import com.project.pet.domain.QuestionTemplateDetail;
 import com.project.pet.domain.Response;
+import com.project.pet.domain.ResponseFactory;
 import com.project.pet.domain.vo.QuestionTemplateDetailGroupVO;
 import com.project.pet.domain.vo.QuestionTemplateDetailVO;
 import com.project.pet.service.QuestionTemplateDetailService;
@@ -52,14 +53,16 @@ public class QuestionTemplateDetailController {
 
     @PostMapping("save")
     public Response<QuestionTemplateDetail> save(@RequestBody @Validated QuestionTemplateDetailVO questionTemplateDetailVO) {
-        return questionTemplateDetailService.saveEntity(questionTemplateDetailVO);
+        QuestionTemplateDetail questionTemplateDetail = questionTemplateDetailService.saveEntity(questionTemplateDetailVO);
+        return ResponseFactory.success(questionTemplateDetail);
     }
 
     @PostMapping("batchSave/{templateId}")
     public Response<Boolean> batchSave(
             @PathVariable String templateId,
             @RequestBody List<QuestionTemplateDetailVO> questionTemplateDetailVOList) {
-        return questionTemplateDetailService.batchSave(templateId, questionTemplateDetailVOList);
+        questionTemplateDetailService.batchSave(templateId, questionTemplateDetailVOList);
+        return ResponseFactory.success(true);
     }
 
     @PostMapping("delete")

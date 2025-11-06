@@ -142,43 +142,46 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
 
         List<String> questionIds = relations.stream().map(TemplateQuestionRelation::getQuestionId).collect(Collectors.toList());
 
-        List<Question> questions = questionService.listByIds(questionIds);
-        Map<String, Question> questionMap = questions.stream().collect(Collectors.toMap(Question::getId, Function.identity()));
+        if (!questionIds.isEmpty()) {
+            List<Question> questions = questionService.listByIds(questionIds);
+            Map<String, Question> questionMap = questions.stream().collect(Collectors.toMap(Question::getId, Function.identity()));
+            QueryWrapper<Answer> queryAnswerWrapper = new QueryWrapper<>();
+            queryAnswerWrapper.in("questionId", questionIds);
+            List<Answer> answers = answerService.list(queryAnswerWrapper);
+            Map<String, List<Answer>> questionAnswerMap = answers.stream().collect(Collectors.groupingBy(Answer::getQuestionId));
+            for (QuestionTemplateDetail questionTemplateDetail : questionTemplateDetails) {
+                QuestionTemplateDetailVO questionTemplateDetailVO = new QuestionTemplateDetailVO();
+                BeanUtils.copyProperties(questionTemplateDetail, questionTemplateDetailVO);
+                List<TemplateQuestionRelation> templateQuestionRelations = templateDetailQuestionMap.get(questionTemplateDetail.getId());
+                if (CollectionUtils.isEmpty(templateQuestionRelations)) continue;
+                List<QuestionVO> questionVos = new ArrayList<>();
 
-        QueryWrapper<Answer> queryAnswerWrapper = new QueryWrapper<>();
-        queryAnswerWrapper.in("questionId", questionIds);
-        List<Answer> answers = answerService.list(queryAnswerWrapper);
-        Map<String, List<Answer>> questionAnswerMap = answers.stream().collect(Collectors.groupingBy(Answer::getQuestionId));
+                templateQuestionRelations = templateQuestionRelations
+                        .stream()
+                        .filter(r-> questionMap.containsKey(r.getQuestionId()))
+                        .collect(Collectors.toList());
 
-        if (CollectionUtils.isEmpty(questionTemplateDetails)) {
-            return response;
-        }
-
-        for (QuestionTemplateDetail questionTemplateDetail : questionTemplateDetails) {
-            QuestionTemplateDetailVO questionTemplateDetailVO = new QuestionTemplateDetailVO();
-            BeanUtils.copyProperties(questionTemplateDetail, questionTemplateDetailVO);
-            List<TemplateQuestionRelation> templateQuestionRelations = templateDetailQuestionMap.get(questionTemplateDetail.getId());
-            if (CollectionUtils.isEmpty(templateQuestionRelations)) continue;
-            List<QuestionVO> questionVos = new ArrayList<>();
-            templateQuestionRelations.forEach(relation -> {
-                QuestionVO questionVO = new QuestionVO();
-                Question question = questionMap.get(relation.getQuestionId());
-                BeanUtils.copyProperties(question, questionVO);
-                List<Answer> questionAnswers = questionAnswerMap.get(question.getId());
-                List<AnswerVO> answerVOs = new ArrayList<>();
-                questionAnswers.forEach(ans -> {
-                    AnswerVO answerVO = new AnswerVO();
-                    BeanUtils.copyProperties(ans, answerVO);
-                    answerVOs.add(answerVO);
+                templateQuestionRelations.forEach(relation -> {
+                    QuestionVO questionVO = new QuestionVO();
+                    Question question = questionMap.get(relation.getQuestionId());
+                    BeanUtils.copyProperties(question, questionVO);
+                    List<Answer> questionAnswers = questionAnswerMap.get(question.getId());
+                    List<AnswerVO> answerVOs = new ArrayList<>();
+                    questionAnswers.forEach(ans -> {
+                        AnswerVO answerVO = new AnswerVO();
+                        BeanUtils.copyProperties(ans, answerVO);
+                        answerVOs.add(answerVO);
+                    });
+                    questionVO.setAnswers(answerVOs);
+                    questionVos.add(questionVO);
                 });
-                questionVO.setAnswers(answerVOs);
-                questionVos.add(questionVO);
-            });
-            questionTemplateDetailVO.setQuestions(questionVos);
-            
-            result.add(questionTemplateDetailVO);
+                questionTemplateDetailVO.setQuestions(questionVos);
+
+                result.add(questionTemplateDetailVO);
+            }
+            response.setData(result);
         }
-        response.setData(result);
+
         return response;
     }
 
@@ -188,78 +191,62 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
      * @param questionTemplateDetailVO
      * @return response
      */
-    public Response<QuestionTemplateDetail> saveEntity(QuestionTemplateDetailVO questionTemplateDetailVO) {
-        Response<QuestionTemplateDetail> response = ResponseFactory.success();
-        try {
+    public QuestionTemplateDetail saveEntity(QuestionTemplateDetailVO questionTemplateDetailVO) {
 
-            QuestionTemplateDetail questionTemplateDetail = new QuestionTemplateDetail();
-            BeanUtils.copyProperties(questionTemplateDetailVO, questionTemplateDetail);
-            questionTemplateDetail.setGroupIndex(this.getNextGroupIndex(questionTemplateDetail.getQuestionTemplateId()));
-            boolean created = this.save(questionTemplateDetail);
-            if (!created) {
-                response = ResponseFactory.error(null);
-            }
+        QuestionTemplateDetail questionTemplateDetail = new QuestionTemplateDetail();
+        BeanUtils.copyProperties(questionTemplateDetailVO, questionTemplateDetail);
+        questionTemplateDetail.setGroupIndex(this.getNextGroupIndex(questionTemplateDetail.getQuestionTemplateId()));
+        boolean created = this.save(questionTemplateDetail);
+        if (!created) {
+            return null;
+        }
 
-            List<QuestionVO> questions = questionTemplateDetailVO.getQuestions();
-            for (QuestionVO question : questions) {
-                // 如果不是已选问题，额外保存此问题
+        List<QuestionVO> questions = questionTemplateDetailVO.getQuestions();
+        for (QuestionVO question : questions) {
+            // 如果不是已选问题，额外保存此问题
+            String questionId;
+            if (question.getId() == null) {
                 Response<Question> questionResponse = questionService.saveInfo(question);
                 if (questionResponse.isError()) {
-                    return ResponseFactory.error(null, "问题保存失败");
+                    return null;
                 }
-                //
-                String questionId = questionResponse.getData().getId();
-                //
-                TemplateQuestionRelation relation = new TemplateQuestionRelation();
-                relation.setTemplateId(questionTemplateDetailVO.getQuestionTemplateId());
-                relation.setTemplateDetailId(questionTemplateDetail.getId());
-                relation.setQuestionId(questionId);
-                templateQuestionRelationMapper.insert(relation);
-                response = ResponseFactory.success(questionTemplateDetail);
+                questionId = questionResponse.getData().getId();
+            } else {
+                answerService.batchUpdate(question.getId(), question.getAnswers());
+                questionId = question.getId();
             }
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            response = ResponseFactory.error(null);
+
+            //
+            //
+            TemplateQuestionRelation relation = new TemplateQuestionRelation();
+            relation.setTemplateId(questionTemplateDetailVO.getQuestionTemplateId());
+            relation.setTemplateDetailId(questionTemplateDetail.getId());
+            relation.setQuestionId(questionId);
+            templateQuestionRelationMapper.insert(relation);
         }
-        return response;
+        return questionTemplateDetail;
+
     }
 
     /**
      * 创建问题模板明细
      *
-     * @param questionTemplateDetailVOList
-     * @return response
      */
-    public Response<Boolean> batchSave(String templateId, List<QuestionTemplateDetailVO> questionTemplateDetailVOList) {
-        Response<Boolean> response = ResponseFactory.success();
+    public void batchSave(String templateId, List<QuestionTemplateDetailVO> questionTemplateDetailVOList) {
         List<String> savedIds = new ArrayList<>();
-        try {
-            //
-            QueryWrapper<QuestionTemplateDetail> queryWrapper = new QueryWrapper<>();
-            queryWrapper.lambda().eq(QuestionTemplateDetail::getQuestionTemplateId, templateId);
-            baseMapper.delete(queryWrapper);
-            QueryWrapper<TemplateQuestionRelation> deleteRelationWrapper = new QueryWrapper<>();
-            deleteRelationWrapper.lambda().eq(TemplateQuestionRelation::getTemplateId, templateId);
-            templateQuestionRelationMapper.delete(deleteRelationWrapper);
-            //
-            for (QuestionTemplateDetailVO questionTemplateDetailVO : questionTemplateDetailVOList) {
-                Response<QuestionTemplateDetail> singleResponse = this.saveEntity(questionTemplateDetailVO);
-                QuestionTemplateDetail questionTemplateDetail = singleResponse.getData();
-                if (response.isError()) {
-                    response = ResponseFactory.error();
-                    break;
-                }
-                savedIds.add(questionTemplateDetail.getId());
+        QueryWrapper<QuestionTemplateDetail> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(QuestionTemplateDetail::getQuestionTemplateId, templateId);
+        baseMapper.delete(queryWrapper);
+        QueryWrapper<TemplateQuestionRelation> deleteRelationWrapper = new QueryWrapper<>();
+        deleteRelationWrapper.lambda().eq(TemplateQuestionRelation::getTemplateId, templateId);
+        templateQuestionRelationMapper.delete(deleteRelationWrapper);
+        for (QuestionTemplateDetailVO questionTemplateDetailVO : questionTemplateDetailVOList) {
+            QuestionTemplateDetail questionTemplateDetail = this.saveEntity(questionTemplateDetailVO);
+            if (questionTemplateDetail == null) {
+                break;
             }
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            response = ResponseFactory.error(null);
-        } finally {
-            if (response.isError() && !CollectionUtils.isEmpty(savedIds)) {
-                this.removeBatchByIds(savedIds);
-            }
+            savedIds.add(questionTemplateDetail.getId());
         }
-        return response;
     }
 
     /**
