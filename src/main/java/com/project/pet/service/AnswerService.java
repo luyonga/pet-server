@@ -64,14 +64,25 @@ public class AnswerService extends ServiceImpl<AnswerMapper, Answer> {
         for (int i = 0; i < answers.size(); i++) {
             AnswerVO answerVO = answers
                     .get(i);
-            answerMap.remove(answerVO.getId());
-            Answer answer = new Answer();
-            BeanUtils.copyProperties(answerVO, answer);
-            answer.setQuestionId(questionId);
-            answer.setIndex(answerVO.getIndex());
-            save(answer);
+            if(answerVO.getId()!=null){
+                answerMap.remove(answerVO.getId());
+                Answer answer = new Answer();
+                BeanUtils.copyProperties(answerVO, answer);
+                answer.setQuestionId(questionId);
+                answer.setIndex(answerVO.getIndex());
+                updateById(answer);
+            }else{
+                Answer answer = new Answer();
+                BeanUtils.copyProperties(answerVO, answer);
+                answer.setQuestionId(questionId);
+                answer.setIndex(answerVO.getIndex());
+                save(answer);
+            }
+
         }
-        removeBatchByIds(answerMap.keySet());
+        if (!answerMap.isEmpty()) {
+            removeBatchByIds(answerMap.keySet());
+        }
     }
 
 }

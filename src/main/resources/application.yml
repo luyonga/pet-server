@@ -1,3 +1,4 @@
+### 这是本地开发配置，生产环境用的是挂载，如要改动需要在服务器上编辑
 spring:
     main:
         allow-circular-references: true
@@ -22,7 +23,7 @@ spring:
         properties.mail.smtp.starttls.enable: true
 
     redis:
-        host: 150.158.14.66
+        host: 192.168.215.2
         port: 6379
         #        password:
         database: 0
