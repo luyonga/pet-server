@@ -137,7 +137,7 @@ public class DiagnoseService extends ServiceImpl<DiagnoseMapper, Diagnose> {
             }
             response = ResponseFactory.success(diagnose);
         } catch (Exception e) {
-            log.error(e.getMessage());
+            log.error(e.getMessage(),e);
             response = ResponseFactory.error(null);
         }
 
