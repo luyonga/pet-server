@@ -1,5 +1,6 @@
 package com.project.pet.domain;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -18,12 +19,16 @@ public class Response<T> {
     public static final String SUCCESS_CODE = "0";
     public static final String ERROR_CODE = "1";
 
-    private String code;
+    private String code = SUCCESS_CODE;
     private String msg;
     private T data;
 
     public Response(T data) {
         this.setData(data);
+    }
+
+    public static <T> Response<T> success(T data) {
+        return new Response<>(data);
     }
 
     public boolean isSuccess() {

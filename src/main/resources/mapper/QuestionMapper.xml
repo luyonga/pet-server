@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.project.pet.mapper.QuestionMapper">
+    
+    <!-- 根据code查询最新版本的题目 -->
+    <select id="selectLatestByCode" parameterType="java.lang.Long" resultType="com.project.pet.domain.Question">
+        SELECT * FROM question 
+        WHERE code = #{code} AND is_latest = true
+        ORDER BY version DESC
+        LIMIT 1
+    </select>
+    
+    <!-- 根据code查询所有版本的题目 -->
+    <select id="selectAllVersionsByCode" parameterType="java.lang.Long" resultType="com.project.pet.domain.Question">
+        SELECT * FROM question 
+        WHERE code = #{code}
+        ORDER BY version DESC
+    </select>
+    
+    <!-- 更新指定code的所有题目为非最新版本 -->
+    <update id="updateAllToNonLatestByCode" parameterType="java.lang.Long">
+        UPDATE question 
+        SET is_latest = false 
+        WHERE code = #{code}
+    </update>
+    
+    <!-- 查询最大版本号 -->
+    <select id="selectMaxVersionByCode" parameterType="java.lang.Long" resultType="java.lang.Integer">
+        SELECT MAX(version) FROM question 
+        WHERE code = #{code}
+    </select>
+</mapper>

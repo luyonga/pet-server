@@ -16,12 +16,10 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper=false)
 public class QuestionVO extends PageQry {
-    private String id;
-    @NotBlank(message = "问题标题不能为空")
+    private Long id;
+    private Long code;
     private String title;
-    @NotBlank(message = "问题描述不能为空")
     private String description;
-    @NotBlank(message = "问题类型不能为空")
     private String type;
     private String checkedAnswer;
     private List<AnswerVO> answers;

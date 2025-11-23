@@ -128,9 +128,8 @@ public class DiagnoseService extends ServiceImpl<DiagnoseMapper, Diagnose> {
                         DiagnoseDetail diagnoseDetail = new DiagnoseDetail();
                         diagnoseDetail.setDiagnoseId(diagnose.getId());
                         diagnoseDetail.setQuestionTemplateDetailId(questionTemplateDetailVO.getQuestionTemplateId());
-                        diagnoseDetail.setQuestionId(questionVO.getId());
+                        diagnoseDetail.setQuestionId(questionVO.getId().toString());
                         diagnoseDetail.setAnswerId(questionVO.getCheckedAnswer());
-
                         diagnoseDetailService.save(diagnoseDetail);
                     }
                 }
