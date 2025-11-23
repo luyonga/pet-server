@@ -167,11 +167,14 @@ public class QuestionTemplateDetailService extends ServiceImpl<QuestionTemplateD
                     BeanUtils.copyProperties(question, questionVO);
                     List<Answer> questionAnswers = questionAnswerMap.get(question.getId());
                     List<AnswerVO> answerVOs = new ArrayList<>();
-                    questionAnswers.forEach(ans -> {
-                        AnswerVO answerVO = new AnswerVO();
-                        BeanUtils.copyProperties(ans, answerVO);
-                        answerVOs.add(answerVO);
-                    });
+                    if(questionAnswers!=null){
+                        questionAnswers.forEach(ans -> {
+                            AnswerVO answerVO = new AnswerVO();
+                            BeanUtils.copyProperties(ans, answerVO);
+                            answerVOs.add(answerVO);
+                        });
+                    }
+
                     questionVO.setAnswers(answerVOs);
                     questionVos.add(questionVO);
                 });

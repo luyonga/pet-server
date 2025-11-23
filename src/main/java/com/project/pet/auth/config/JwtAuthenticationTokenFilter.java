@@ -12,6 +12,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -54,9 +55,11 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
             // 验证token有效性
             if (jwtUtil.isTokenValid(token)) {
                 String username = jwtUtil.getUsernameFromToken(token);
+                User user = userService.getUserByUsername(username);
+
                 // 创建Authentication对象并设置到SecurityContext
                 Authentication authentication = new UsernamePasswordAuthenticationToken(
-                        username, null, null);
+                        user, null, null);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
 
                 filterChain.doFilter(request, response);
