@@ -13,13 +13,10 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper=false)
-public class QuestionTemplateVO extends PageQry {
-    private String id;
+public class QuestionTemplatePageQry extends PageQry {
+    private Long id;
     @NotBlank(message = "分类不能为空")
     private String category;
-    @NotBlank(message = "大纲不能为空")
-    private String outline;
     @NotBlank(message = "目标类型不能为空")
     private String type;
-    private Integer questionNum;
 }

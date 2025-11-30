@@ -23,7 +23,7 @@ spring:
         properties.mail.smtp.starttls.enable: true
 
     redis:
-        host: 192.168.215.2
+        host: 127.0.0.1
         port: 6379
         #        password:
         database: 0

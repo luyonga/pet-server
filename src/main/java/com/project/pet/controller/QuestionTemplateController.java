@@ -1,10 +1,10 @@
 package com.project.pet.controller;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.project.pet.base.domain.RecordCmd;
 import com.project.pet.domain.QuestionTemplate;
 import com.project.pet.domain.Response;
-import com.project.pet.domain.vo.QuestionTemplateVO;
+import com.project.pet.domain.vo.PageData;
+import com.project.pet.domain.vo.QuestionTemplatePageQry;
 import com.project.pet.service.QuestionTemplateService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
@@ -13,14 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 /**
  * 问题模板
  *
- * @Author 邹强
- * @Date 2024/7/24
- * @Version 1.0.0
  */
 @RestController
 @RequestMapping("/pet/questionTemplate")
@@ -30,18 +25,21 @@ public class QuestionTemplateController {
     private QuestionTemplateService questionTemplateService;
 
     @PostMapping("find")
-    public Response<Page<QuestionTemplate>> find(@RequestBody QuestionTemplateVO questionTemplateVO) {
-        return questionTemplateService.find(questionTemplateVO);
+    public Response<PageData<QuestionTemplate>> find(@RequestBody QuestionTemplatePageQry questionTemplateVO) {
+        PageData<QuestionTemplate> questionTemplatePageData = questionTemplateService.find(questionTemplateVO);
+        return Response.success(questionTemplatePageData);
     }
 
     @PostMapping("get")
     public Response<QuestionTemplate> get(@RequestBody RecordCmd recordCmd) {
-        return questionTemplateService.get(recordCmd.getId());
+        QuestionTemplate questionTemplate = questionTemplateService.get(Long.valueOf(recordCmd.getId()));
+        return Response.success(questionTemplate);
     }
 
     @PostMapping("save")
-    public Response<QuestionTemplate> save(@RequestBody @Validated QuestionTemplateVO questionTemplateVO) {
-        return questionTemplateService.saveEntity(questionTemplateVO);
+    public Response<QuestionTemplate> save(@RequestBody @Validated QuestionTemplate req) {
+        QuestionTemplate questionTemplate = questionTemplateService.saveEntity(req);
+        return Response.success(questionTemplate);
     }
 
     @PostMapping("delete")

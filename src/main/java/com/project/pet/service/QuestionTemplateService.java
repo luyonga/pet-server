@@ -1,19 +1,17 @@
 package com.project.pet.service;
 
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.project.pet.domain.QuestionTemplate;
 import com.project.pet.domain.Response;
 import com.project.pet.domain.ResponseFactory;
-import com.project.pet.domain.vo.QuestionTemplateVO;
+import com.project.pet.domain.vo.PageData;
+import com.project.pet.domain.vo.QuestionTemplatePageQry;
 import com.project.pet.mapper.QuestionTemplateMapper;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * 问题模板服务接口
@@ -32,17 +30,8 @@ public class QuestionTemplateService extends ServiceImpl<QuestionTemplateMapper,
      * @param id
      * @return
      */
-    public Response<QuestionTemplate> get(String id) {
-        Response<QuestionTemplate> response = ResponseFactory.error();
-        try {
-            QuestionTemplate questionTemplate = this.getById(id);
-            response.setData(questionTemplate);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            response = ResponseFactory.error();
-        }
-
-        return response;
+    public QuestionTemplate get(Long id) {
+        return this.getBaseMapper().selectById(id);
     }
 
     /**
@@ -50,39 +39,23 @@ public class QuestionTemplateService extends ServiceImpl<QuestionTemplateMapper,
      *
      * @return
      */
-    public Response<Page<QuestionTemplate>> find(QuestionTemplateVO questionTemplateVO) {
-        Response<Page<QuestionTemplate>> response = ResponseFactory.success();
-        QueryWrapper<QuestionTemplate> queryWrapper = new QueryWrapper<>();
-        queryWrapper.lambda()
-                .eq(StringUtils.isNotBlank(questionTemplateVO.getCategory()), QuestionTemplate::getCategory, questionTemplateVO.getCategory())
-                .eq(StringUtils.isNotBlank(questionTemplateVO.getType()), QuestionTemplate::getType, questionTemplateVO.getType())
-                .like(StringUtils.isNotBlank(questionTemplateVO.getOutline()), QuestionTemplate::getOutline, questionTemplateVO.getOutline());
-        Page<QuestionTemplate> page = new Page<>(questionTemplateVO.getPageIndex(), questionTemplateVO.getPageSize(), false);
-        this.getBaseMapper().selectPage(page, queryWrapper);
-        response.setData(page);
-        return response;
+    public PageData<QuestionTemplate> find(QuestionTemplatePageQry req) {
+        Page<QuestionTemplate> page = new LambdaQueryChainWrapper<>(this.getBaseMapper())
+                .like(StrUtil.isNotBlank(req.getCategory()), QuestionTemplate::getCategory, req.getCategory())
+                .eq(StrUtil.isNotBlank(req.getType()), QuestionTemplate::getType, req.getType())
+                .eq(req.getId() != null, QuestionTemplate::getId, req.getId())
+                .page(req.toPage());
+        return PageData.of( page);
     }
 
     /**
      * 创建
      *
-     * @param questionTemplateVO
-     * @return
+
      */
-    public Response<QuestionTemplate> saveEntity(QuestionTemplateVO questionTemplateVO) {
-        Response<QuestionTemplate> response = ResponseFactory.success();
-        try {
-            QuestionTemplate questionTemplate = new QuestionTemplate();
-            BeanUtils.copyProperties(questionTemplateVO, questionTemplate);
-            boolean created = this.save(questionTemplate);
-            if (!created) {
-                response = ResponseFactory.error(null);
-            }
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            response = ResponseFactory.error(null);
-        }
-        return response;
+    public QuestionTemplate  saveEntity(QuestionTemplate req) {
+        this.getBaseMapper().insertOrUpdate(req);
+        return this.getBaseMapper().selectById(req.getId());
     }
 
     /**
