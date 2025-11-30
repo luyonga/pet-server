@@ -115,15 +115,13 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
         
         // 获取当前最大版本号
         Integer maxVersion = questionMapper.selectMaxVersionByCode(question.getCode());
-        
 
-        String originalType = latestQuestion.getType();
-        
         // 创建新版本，确保题型不变
         Question newQuestion = new Question();
         newQuestion.setCode(question.getCode());
         newQuestion.setTitle(question.getTitle());
-        newQuestion.setType(originalType); // 使用原题型，不允许修改
+        newQuestion.setType(latestQuestion.getType()); // 使用原题型，不允许修改
+        newQuestion.setQuestionType(question.getQuestionType());
         newQuestion.setOptions(question.getOptions());
         newQuestion.setCorrectAnswer(question.getCorrectAnswer());
         newQuestion.setVersion(maxVersion + 1);

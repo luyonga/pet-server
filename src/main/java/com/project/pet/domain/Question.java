@@ -3,10 +3,15 @@ package com.project.pet.domain;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
+import com.baomidou.mybatisplus.extension.handlers.Fastjson2TypeHandler;
+import com.project.pet.domain.ext.QuestionOption;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 /**
  * 问题
@@ -18,6 +23,7 @@ import lombok.experimental.Accessors;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Accessors(chain = true)
+@TableName(autoResultMap = true)
 public class Question extends Model<Question> {
     
     /**
@@ -25,6 +31,11 @@ public class Question extends Model<Question> {
      */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
+
+    /**
+     * 动物类型
+     */
+    private String type;
     
     /**
      * 题目编码，与创建时的id相同
@@ -50,12 +61,14 @@ public class Question extends Model<Question> {
     /**
      * 题型（选择题：SELECT，问答题：Q&A）
      */
-    private String type;
+    @TableField("question_type")
+    private String questionType;
     
     /**
      * 选项，JSON格式存储，包含答案id和答案内容
      */
-    private String options;
+    @TableField(typeHandler = Fastjson2TypeHandler.class)
+    private List<QuestionOption> options;
     
     /**
      * 正确答案，可为空

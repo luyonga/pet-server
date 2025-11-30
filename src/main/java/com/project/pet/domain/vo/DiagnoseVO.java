@@ -21,5 +21,4 @@ public class DiagnoseVO {
     private String questionTemplateId;
     private String name;
     private String userId;
-    private List<QuestionTemplateDetailVO> questionTemplateDetails;
 }
