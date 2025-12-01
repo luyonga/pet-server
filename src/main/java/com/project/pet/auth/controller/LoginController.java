@@ -39,7 +39,7 @@ public class LoginController {
      * @return
      */
     @PostMapping("login")
-    public Response<String> login(@RequestBody LoginDto loginDto) {
+    public Response<?> login(@RequestBody LoginDto loginDto) {
         return userService.login(loginDto);
     }
 

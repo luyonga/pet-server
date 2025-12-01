@@ -15,8 +15,6 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper=false)
 public class QuestionTemplatePageQry extends PageQry {
     private Long id;
-    @NotBlank(message = "分类不能为空")
     private String category;
-    @NotBlank(message = "目标类型不能为空")
     private String type;
 }

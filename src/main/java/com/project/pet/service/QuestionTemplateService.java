@@ -40,6 +40,11 @@ public class QuestionTemplateService extends ServiceImpl<QuestionTemplateMapper,
      * @return
      */
     public PageData<QuestionTemplate> find(QuestionTemplatePageQry req) {
+        if(req.getType()!=null){
+            if (!req.getType().equals("CAT") && !req.getType().equals("DOG")) {
+                req.setType(null);
+            }
+        }
         Page<QuestionTemplate> page = new LambdaQueryChainWrapper<>(this.getBaseMapper())
                 .like(StrUtil.isNotBlank(req.getCategory()), QuestionTemplate::getCategory, req.getCategory())
                 .eq(StrUtil.isNotBlank(req.getType()), QuestionTemplate::getType, req.getType())

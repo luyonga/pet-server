@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @Data
 @Accessors(chain = true)
 public class Message {
-    private int id;
+    private Integer id;
     private String fromUser;
     private String toUser;
     private String title;

@@ -33,8 +33,8 @@ public class DiagnoseController {
     }
 
     @PostMapping("doDiagnose")
-    public Response<Diagnose> doDiagnose(@RequestBody DiagnoseVO diagnoseVO) {
-        Diagnose diagnose = diagnoseService.doDiagnose(diagnoseVO);
+    public Response<Diagnose> doDiagnose(@RequestBody Diagnose req) {
+        Diagnose diagnose = diagnoseService.doDiagnose(req);
         return Response.success(diagnose);
     }
 }

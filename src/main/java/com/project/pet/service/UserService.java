@@ -80,7 +80,7 @@ public class UserService extends ServiceImpl<UserMapper, User> {
      * @param loginDto
      * @return
      */
-    public Response<String> login(LoginDto loginDto) {
+    public Response<?> login(LoginDto loginDto) {
         if (StringUtils.isNotBlank(loginDto.getEmail())) {
             return this.loginWithCaptcha(loginDto.getEmail(), loginDto.getCaptcha());
         } else if (StringUtils.isNotBlank(loginDto.getUsername())) {
@@ -98,25 +98,20 @@ public class UserService extends ServiceImpl<UserMapper, User> {
      * @return
      */
     public Response<String> login(String username, String password) {
-        Response<String> response = ResponseFactory.error();
-        try {
-            UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(username, password);
+        Response<String> response;
+        UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(username, password);
 
-            Authentication authenticate = authenticationManager.authenticate(authenticationToken);
-            if (authenticate == null) {
-                response = ResponseFactory.error("用户名或密码错误");
-                return response;
-            }
-            // 获取返回的用户信息
-            Object principal = authenticate.getPrincipal();
-            PetUserDetail userDetail = (PetUserDetail) principal;
-            // 使用Jwt生成token，并将用户的id传入
-            String token = jwtUtil.generateToken(userDetail.getUser().getUsername());
-            response = ResponseFactory.success(token);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            response = ResponseFactory.error();
+        Authentication authenticate = authenticationManager.authenticate(authenticationToken);
+        if (authenticate == null) {
+            response = ResponseFactory.error("用户名或密码错误");
+            return response;
         }
+        // 获取返回的用户信息
+        Object principal = authenticate.getPrincipal();
+        PetUserDetail userDetail = (PetUserDetail) principal;
+        // 使用Jwt生成token，并将用户的id传入
+        String token = jwtUtil.generateToken(userDetail.getUser().getUsername());
+        response = ResponseFactory.success(token);
 
         return response;
     }

@@ -69,7 +69,12 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
      * @return 最新版本的题目
      */
     public Question getLatestByCode(Long code) {
-        return questionMapper.selectLatestByCode(code);
+        return new LambdaQueryChainWrapper< Question>(this.getBaseMapper())
+                .eq(Question::getCode, code)
+                .eq(Question::getIsLatest, true)
+                .orderByDesc(Question::getVersion)
+                .last("limit 1")
+                .one();
     }
     
     /**
@@ -108,7 +113,7 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
     @Transactional
     public Question update(Question question) {
         // 获取最新版本的题目，保留原题型
-        Question latestQuestion = questionMapper.selectLatestByCode(question.getCode());
+        Question latestQuestion = getLatestByCode(question.getCode());
 
         // 将该题目的所有版本设置为非最新
         questionMapper.updateAllToNonLatestByCode(question.getCode());

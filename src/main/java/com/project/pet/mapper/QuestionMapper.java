@@ -16,14 +16,7 @@ import java.util.List;
  */
 @Mapper
 public interface QuestionMapper extends BaseMapper<Question> {
-    
-    /**
-     * 根据code查询最新版本的题目
-     * @param code 题目编码
-     * @return 最新版本的题目
-     */
-    Question selectLatestByCode(@Param("code") Long code);
-    
+
     /**
      * 根据code查询所有版本的题目
      * @param code 题目编码
