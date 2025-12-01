@@ -144,6 +144,11 @@ public class QuestionService extends ServiceImpl<QuestionMapper, Question> {
      */
     @Transactional
     public Boolean deleteByIds(List<Long> ids) {
-        return questionMapper.deleteByIds(ids) > 0;
+        for (Long id : ids) {
+            Question question = questionMapper.selectById(id);
+            // 将该题目的所有版本设置为非最新
+            questionMapper.updateAllToNonLatestByCode(question.getCode());
+        }
+        return true;
     }
 }

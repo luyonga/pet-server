@@ -1,5 +1,6 @@
 package com.project.pet.controller;
 
+import com.project.pet.base.domain.RecordCmd;
 import com.project.pet.domain.Diagnose;
 import com.project.pet.domain.Response;
 import com.project.pet.domain.vo.PageData;
@@ -26,6 +27,12 @@ public class DiagnoseController {
     public Response<PageData<Diagnose>> find(@RequestBody PageQry req) {
         PageData<Diagnose> diagnosePageData = diagnoseService.find(req);
         return Response.success(diagnosePageData);
+    }
+
+    @PostMapping("get")
+    public Response<Diagnose> get(@RequestBody RecordCmd req) {
+        Diagnose byId = diagnoseService.getById(req.getId());
+        return Response.success(byId);
     }
 
     @PostMapping("doDiagnose")

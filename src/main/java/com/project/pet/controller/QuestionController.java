@@ -90,6 +90,7 @@ public class QuestionController {
     public Response<Boolean> delete(@RequestBody List<String> ids) {
         // 将String列表转换为Long列表
         List<Long> longIds = ids.stream().map(Long::valueOf).collect(java.util.stream.Collectors.toList());
+
         Boolean result = questionService.deleteByIds(longIds);
         return Response.success(result);
     }
