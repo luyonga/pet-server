@@ -1,12 +1,15 @@
 package com.project.pet.domain;
 
+import com.alibaba.fastjson2.annotation.JSONField;
 import com.baomidou.mybatisplus.annotation.*;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import com.baomidou.mybatisplus.extension.handlers.Fastjson2TypeHandler;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.project.pet.domain.ext.DiagnoseItem;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -52,11 +55,11 @@ public class Diagnose extends Model<Diagnose> {
      * 创建时间
      */
     @TableField(value = "create_time")
-    private LocalDateTime createTime;
+    private String createTime;
 
     /**
      * 修改时间
      */
     @TableField(value = "update_time")
-    private LocalDateTime updateTime;
+    private String updateTime;
 }

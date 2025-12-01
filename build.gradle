@@ -47,6 +47,13 @@ dependencies {
 	implementation 'mysql:mysql-connector-java'
 	implementation 'cn.hutool:hutool-all:5.8.32'
 	implementation "com.github.binarywang:weixin-java-miniapp:4.7.0"
+    // Jackson核心依赖（Spring Boot通常已经包含）
+    implementation 'com.fasterxml.jackson.core:jackson-core'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'com.fasterxml.jackson.core:jackson-annotations'
+
+    // Jackson对Java 8时间类型的支持（关键依赖）
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
 
 	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'

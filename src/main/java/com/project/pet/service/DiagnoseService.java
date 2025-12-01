@@ -3,10 +3,14 @@ package com.project.pet.service;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.project.pet.auth.domain.PetUserDetail;
 import com.project.pet.domain.*;
 import com.project.pet.domain.vo.DiagnoseVO;
+import com.project.pet.domain.vo.PageData;
+import com.project.pet.domain.vo.PageQry;
 import com.project.pet.domain.vo.QuestionVO;
 import com.project.pet.mapper.DiagnoseMapper;
 import com.project.pet.util.UserContext;
@@ -34,27 +38,13 @@ public class DiagnoseService extends ServiceImpl<DiagnoseMapper, Diagnose> {
 
     /**
      * 查询诊断列表
-     *
-     * @param diagnoseVO
-     * @return
      */
-    public Response<List<Diagnose>> find(DiagnoseVO diagnoseVO) {
-        Response<List<Diagnose>> response = ResponseFactory.success(null);
-
-        try {
-            User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-            QueryWrapper<Diagnose> queryWrapper = new QueryWrapper<>();
-            queryWrapper.lambda()
-                    .eq(StringUtils.isNotBlank(diagnoseVO.getName()), Diagnose::getName, diagnoseVO.getName())
-                    .eq(Diagnose::getUserId, user.getId());
-            List<Diagnose> diagnoses = baseMapper.selectList(queryWrapper);
-            response.setData(diagnoses);
-        } catch (Exception e) {
-            log.error(e.getMessage());
-            response = ResponseFactory.error(null);
-        }
-
-        return response;
+    public PageData<Diagnose> find(PageQry req) {
+        Page<Diagnose> page = new LambdaQueryChainWrapper<Diagnose>(this.getBaseMapper())
+                .eq(Diagnose::getUserId, UserContext.get().getId())
+                .orderByDesc(Diagnose::getCreateTime)
+                .page(req.toPage());
+        return PageData.of( page);
     }
 
 
