@@ -43,8 +43,8 @@ public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
             QueryWrapper<Article> queryWrapper = new QueryWrapper<>();
             queryWrapper.lambda()
                     .like(StringUtils.isNotBlank(articleVO.getTitle()), Article::getTitle, articleVO.getTitle())
-                    .orderByDesc(Article::getCreationTime);
-            Page<Article> page = new Page<>(articleVO.getPageIndex(), articleVO.getPageSize(), false);
+                    .orderByDesc(Article::getCreateTime);
+            Page<Article> page = new Page<>(articleVO.getPageIndex(), articleVO.getPageSize(), true);
             this.getBaseMapper().selectPage(page, queryWrapper);
             response.setData(page);
         } catch (Exception e) {

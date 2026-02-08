@@ -1,5 +1,6 @@
 package com.project.pet.domain;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.extension.activerecord.Model;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -26,7 +27,8 @@ public class Article extends Model {
     private String cover;
     private String content;
     private String author;
-    private Date creationTime;
+    @TableField(value = "create_time")
+    private Date createTime;
     private String tag;
     private Long length;
     private Long clickTimes;
