@@ -7,6 +7,7 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * 文章
@@ -36,4 +37,16 @@ public class Article extends Model {
     private Long likes;
     private Long dislike;
     private String qrCode;
+
+    @TableField(exist = false)
+    private List<ArticleAttachment> kbVideos;
+
+    @TableField(exist = false)
+    private List<ArticleAttachment> kbCoursewares;
+
+    @TableField(exist = false)
+    private Long videoCount;
+
+    @TableField(exist = false)
+    private Long coursewareCount;
 }

@@ -67,6 +67,11 @@ socketio:
 upload:
   path: /Users/viber/Workspace/pmtalk/pet-server/
 
+# 知识库教学视频与课件存储目录（相对路径时基于进程工作目录，一般为 pet-server 项目根目录）
+pet:
+  kb-media:
+    base-path: data/kb-media
+
 dify:
   base-url: http://117.173.158.38/v1
   api-key: dataset-N2P3jm30hflrs7cLKv55zJk8

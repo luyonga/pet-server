@@ -25,9 +25,11 @@ import java.util.Objects;
 public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
 
     private final ImageService imageService;
+    private final ArticleAttachmentService articleAttachmentService;
 
-    public ArticleService(ImageService imageService) {
+    public ArticleService(ImageService imageService, ArticleAttachmentService articleAttachmentService) {
         this.imageService = imageService;
+        this.articleAttachmentService = articleAttachmentService;
     }
 
     /**
@@ -46,6 +48,9 @@ public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
                     .orderByDesc(Article::getCreateTime);
             Page<Article> page = new Page<>(articleVO.getPageIndex(), articleVO.getPageSize(), true);
             this.getBaseMapper().selectPage(page, queryWrapper);
+            for (Article a : page.getRecords()) {
+                fillMediaCounts(a);
+            }
             response.setData(page);
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -66,6 +71,9 @@ public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
         Article article = null;
         try {
             article = this.getById(id);
+            if (article != null) {
+                articleAttachmentService.attachMediaToArticle(article);
+            }
             response.setData(article);
         } catch (Exception e) {
             log.error(e.getMessage());
@@ -128,6 +136,7 @@ public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
                 response = ResponseFactory.error(Boolean.FALSE);
                 return response;
             }
+            articleAttachmentService.deleteAllForArticle(id);
             if (StringUtils.isNotBlank(article.getCover())) {
                 imageService.removeImage(article.getCover());
             }
@@ -138,6 +147,18 @@ public class ArticleService extends ServiceImpl<ArticleMapper, Article> {
         }
 
         return response;
+    }
+
+    private void fillMediaCounts(Article a) {
+        if (a == null || StringUtils.isBlank(a.getId())) {
+            return;
+        }
+        QueryWrapper<ArticleAttachment> qv = new QueryWrapper<>();
+        qv.eq("article_id", a.getId()).eq("attachment_type", ArticleAttachment.TYPE_VIDEO);
+        a.setVideoCount(articleAttachmentService.count(qv));
+        QueryWrapper<ArticleAttachment> qc = new QueryWrapper<>();
+        qc.eq("article_id", a.getId()).eq("attachment_type", ArticleAttachment.TYPE_COURSEWARE);
+        a.setCoursewareCount(articleAttachmentService.count(qc));
     }
 
     /**
