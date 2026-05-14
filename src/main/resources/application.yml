@@ -2,6 +2,11 @@
 spring:
   main:
     allow-circular-references: true
+  servlet:
+    multipart:
+      # 知识库视频/课件上传；与 Nginx client_max_body_size 需一致或更小
+      max-file-size: 512MB
+      max-request-size: 520MB
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://117.172.245.228:33306/pet?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true

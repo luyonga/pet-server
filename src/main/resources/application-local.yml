@@ -1,6 +1,10 @@
 spring:
     main:
         allow-circular-references: true
+    servlet:
+        multipart:
+            max-file-size: 512MB
+            max-request-size: 520MB
     datasource:
         driver-class-name: com.mysql.cj.jdbc.Driver
         url: jdbc:mysql://117.172.245.228:33306/pet?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
